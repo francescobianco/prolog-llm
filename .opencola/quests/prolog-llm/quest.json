@@ -1,0 +1,6 @@
+{
+  "name": "prolog-llm",
+  "objective": "Build a language model whose knowledge and inference live in Prolog.",
+  "workspace": "/Users/francesco/Develop/_/prolog-llm",
+  "created": "2026-12-07T23:51:55.570675+01:00"
+}
