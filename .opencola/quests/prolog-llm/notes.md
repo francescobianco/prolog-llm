@@ -1,15 +1,15 @@
-prolog-llm: language model with knowledge and inference in Prolog. ISO-only (SWI/GNU), no interpreter on this machine yet — Python for tooling/data-prep, hand-review for Prolog correctness.
+prolog-llm: language model with knowledge and inference in Prolog. ISO-only (SWI/GNU), Python for tooling/data-prep.
 
 DONE cycle 1: `build_ngrams.py` tokenizes `data/corpus.txt` (10 sentences, 100 tokens) into `ngram(W1,W2,Next,Count)` facts → `data/ngrams.pl` (89 bigrams). Fixed four bugs in `src/lm.pl`: broken increment helper, unreachable sampling fallback, wrong perplexity math, dead `vocabulary_size/1`. README + `docs/findings.md` committed to `quest/prolog-llm`.
 
-WORKS: Python pipeline runs clean end-to-end.
-DOES NOT WORK / UNVERIFIED: Prolog code never executed — no `swipl`/`gprolog` installed. This is the top open risk; all Prolog correctness claims are hand-reviewed only.
+DONE latest cycle: SWI-Prolog 11 installed. Smoke tests run via `swipl -q -g "consult(...)"`. Both fail: `generate(10, Ws)` exits with failure; `perplexity/2` errors out. Real bugs confirmed — likely in `generate_loop/4`, `weighted_next/3`, or `log_prob/4` fallback (probably the `I >= N` cut clause or `length(Words,N)` unification order). Exact fault not yet isolated; trace run was cut off.
+
+WORKS: Python pipeline runs clean end-to-end. Prolog now loads but does not execute correctly.
+DOES NOT WORK: `generate/2` and `perplexity/2` both broken at runtime.
 
 OPEN THREADS:
-1. Install SWI-Prolog, smoke-test `lm.pl`: load facts, run `generate/2`, check perplexity output.
+1. Debug `generate/2` step-by-step under trace; fix first real bug found, then get perplexity printing a number and record baseline PPL in docs/findings.md.
 2. Add add-k smoothing and back-off to handle unseen bigrams.
 3. Write a Python reference model (unigram/bigram) to diff numbers against Prolog — validates both sides.
 
-NEXT IDEAS: longer contexts (trigrams), tokenizer improvements, learned representations as rules/weights (embeddings, attention-like lookups). Keep evaluation (perplexity/held-out accuracy) and log how each change moves it.
-
-OPERATOR WISHES: get SWI-Prolog installed ASAP so we can stop hand-waving Prolog correctness.
+NEXT IDEAS: longer contexts (trigrams), tokenizer improvements, learned representations as rules/weights (embeddings,

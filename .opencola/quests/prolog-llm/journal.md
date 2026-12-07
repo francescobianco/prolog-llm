@@ -27,3 +27,13 @@ _Cycle 3 interrupted after 5m1s; it will run again._
 ## Cycle 4 · 2026-12-08 00:38 (6m30s)
 
 **Failed:** stopped after 12 model calls without a final answer
+
+## Cycle 5 · 2026-12-08 00:45 (9m48s)
+
+**Done:** SWI-Prolog 11 is installed — time to finally execute the Prolog code. Smoke-testing now:The `-g` flag needs quoting. Retrying:`-s` loads the file but `-g` runs before it's consulted. Need to consult inside the goal list:No output at all with exit 1 — something is swallowing it. Let me check for…
+
+**Result:** The smoke tests fail: `generate(10, Ws)` exits with failure (exit=1) and `perplexity/2` errors out, so `src/lm.pl` contains real bugs that hand-review missed for four cycles (likely in `generate_loop/4`, `weighted_next/3`, or the `log_prob/4` fallback). The exact fault is not yet isolated — a full `trace` run was cut off before it completed.
+
+**Next:** Debug `generate/2` step by step under `swipl -q -g "consult(...), trace, generate(3,Ws)"` in tests/, fix the first real bug found (probably the `I >= N` cut clause or the `length(Words,N)` unification order in `generate/2`), then get perplexity printing a number and record baseline PPL in docs/findings.md before adding add-k smoothing.
+
+Progress: yes (0.95) · files: tests/smoke.pl · 12 model calls · 54337 prompt tokens (49690 cached) · 2306 generated
