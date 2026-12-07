@@ -1,0 +1,10 @@
+Prolog is a logic programming language.
+Logic programming expresses facts and rules in a declarative way.
+A Prolog program is a set of clauses over predicates.
+The interpreter resolves goals by searching for matching clauses.
+Facts describe the world and rules describe how to derive new facts.
+Recursion lets a predicate call itself on smaller inputs.
+Unification matches terms against goals during proof search.
+Prolog programs run in every major operating system.
+Logic programming is useful for parsing and reasoning tasks.
+A small language can express deep ideas about computation.
