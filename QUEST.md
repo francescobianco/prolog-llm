@@ -18,8 +18,10 @@ cycle adds one concrete, working increment.
 ## Constraints
 
 - Standard ISO Prolog, so the code runs on SWI-Prolog and GNU Prolog.
-- No Prolog interpreter is installed on this machine yet. Write the Prolog
-  carefully and use python3 for tooling, data preparation and checks.
+- SWI-Prolog 11 is installed: `swipl` (also at ~/bin/swipl). Run and test
+  every Prolog file you write, for example
+  `swipl -q -g "main" -t halt src/lm.pl`, and keep small tests in `tests/`.
+  Use python3 for tooling and data preparation.
 - Keep the repository tidy: code in `src/`, data in `data/`, findings in
   `docs/`, and a README explaining how to run things.
 

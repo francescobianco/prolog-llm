@@ -11,10 +11,16 @@
 sum_list([], 0).
 sum_list([X | Xs], S) :- sum_list(Xs, S2), S is X + S2.
 
-list_to_set_([], []).
+% map_snd(Goal, Pairs, Values): map each Key-Value pair to its value via Goal.
+map_snd(_, [], []).
+map_snd(Goal, [Pair | Rest], [V | Vs]) :-
+    Pair = (_, V),
+    call(Goal, V),
+    map_snd(Goal, Rest, Vs).
+
 list_to_set_([X | Xs], Out) :- lists_to_set_(Xs, X, Out).
 
-lists_to_set_([], _, [X]).
+lists_to_set_([], X, [X]) :- !.
 lists_to_set_([Y | Ys], X, Out) :-
     (   Y == X
     ->  lists_to_set_(Ys, X, Out)
@@ -40,7 +46,7 @@ random_word(W) :-
 weighted_next(W1, W2, Next) :-
     findall(Next-C, ngram(W1, W2, Next, C), Options),
     (   Options \= []
-    ->  maplist(snd, Options, Counts), sum_list(Counts, Total),
+    ->  map_snd(succeed, Options, Counts), sum_list(Counts, Total),
         random(Total, R), pick_at(R, 0, Options, Next)
     ;   random_word(Next)
     ).
@@ -58,7 +64,7 @@ generate(N, Words) :-
     length(Words, N),
     generate_loop(['<s>' | _], 0, N, Words).
 
-generate_loop([W1, W2 | _], I, N, _) :- I >= N, !.
+generate_loop([_, _ | _], I, N, _) :- I >= N, !.
 generate_loop([W1, W2 | Rest], I, N, [Next | Out]) :-
     weighted_next(W1, W2, Next),
     I2 is I + 1,
@@ -83,7 +89,7 @@ log_prob([], _, 0, _).
 log_prob([W | Ws], [Prev1, Prev2 | CtxRest], Sum, V) :-
     (   findall(W-Cnt, ngram(Prev1, Prev2, W, Cnt), Options),
         Options \= []
-    ->  maplist(snd, Options, Counts), sum_list(Counts, Total),
+    ->  map_snd(succeed, Options, Counts), sum_list(Counts, Total),
         member(Cnt-W, Options),
         P is Cnt / Total
     ;   P = 1.0 / V
@@ -106,13 +112,13 @@ char_lowercase(C, L) :- (C >= 0'A, C =< 0'Z -> L is C + 32; L = C).
 split_words([], []).
 split_words([C | Cs], Words) :-
     (   word_char(C)
-    ->  take_while(word_char, [C | Cs], Word, Rest), split_words(Rest, Words)
+    ->  take_while(word_char, [C | Cs], _Word, Rest), split_words(Rest, Words)
     ;   split_words(Cs, Words)
     ).
 
 word_char(C) :- char_type(C, alnum).
 
-take_while(_, [], _, []).
+take_while(_, [], [], []) :- !.
 take_while(Pred, [C | Cs], [C | Rest], Out) :-
     call(Pred, C),
     take_while(Pred, Cs, Rest, Out).

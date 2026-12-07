@@ -17,3 +17,9 @@ Started 2026-12-07 23:51. This quest has no end: each cycle pushes it forward.
 **Next:** Install SWI-Prolog and smoke-test `lm.pl` (load facts, run `generate/2`, check perplexity), then add add-k smoothing/back-off and a Python reference model to diff numbers.
 
 Progress: yes (1.00) · files: data/corpus.txt, src/build_ngrams.py, src/lm.pl · 12 model calls · 54531 prompt tokens (50551 cached) · 3949 generated
+
+_Cycle 3 interrupted after 5m1s; it will run again._
+
+## Cycle 3 · 2026-12-08 00:27 (11m40s)
+
+**Failed:** stopped after 12 model calls without a final answer
