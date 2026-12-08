@@ -37,3 +37,13 @@ _Cycle 3 interrupted after 5m1s; it will run again._
 **Next:** Debug `generate/2` step by step under `swipl -q -g "consult(...), trace, generate(3,Ws)"` in tests/, fix the first real bug found (probably the `I >= N` cut clause or the `length(Words,N)` unification order in `generate/2`), then get perplexity printing a number and record baseline PPL in docs/findings.md before adding add-k smoothing.
 
 Progress: yes (0.95) · files: tests/smoke.pl · 12 model calls · 54337 prompt tokens (49690 cached) · 2306 generated
+
+## Cycle 6 · 2026-12-08 00:57 (23h9m6s)
+
+**Done:** Traced `generate/2` failure to broken `list_to_set_/2` (infinite recursion on duplicates) poisoning `random_word/1`, and confirmed the clause-order hazard in `generate_loop`; isolated via targeted success/failure probes.
+
+**Result:** `weighted_next('<s>','a',_)` fails at runtime; `generate_loop` fails; vocabulary dedup is the root cause — exact fault now pinned down, fix not yet applied.
+
+**Next:** Replace `list_to_set_/2` with `sort/2`, re-test `generate(10,Ws)`, then fix and print baseline perplexity into docs/findings.md.
+
+Progress: yes (0.98) · files: none · 12 model calls · 47432 prompt tokens (43270 cached) · 3246 generated

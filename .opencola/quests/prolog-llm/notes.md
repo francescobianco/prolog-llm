@@ -2,14 +2,14 @@ prolog-llm: language model with knowledge and inference in Prolog. ISO-only (SWI
 
 DONE cycle 1: `build_ngrams.py` tokenizes `data/corpus.txt` (10 sentences, 100 tokens) into `ngram(W1,W2,Next,Count)` facts → `data/ngrams.pl` (89 bigrams). Fixed four bugs in `src/lm.pl`: broken increment helper, unreachable sampling fallback, wrong perplexity math, dead `vocabulary_size/1`. README + `docs/findings.md` committed to `quest/prolog-llm`.
 
-DONE latest cycle: SWI-Prolog 11 installed. Smoke tests run via `swipl -q -g "consult(...)"`. Both fail: `generate(10, Ws)` exits with failure; `perplexity/2` errors out. Real bugs confirmed — likely in `generate_loop/4`, `weighted_next/3`, or `log_prob/4` fallback (probably the `I >= N` cut clause or `length(Words,N)` unification order). Exact fault not yet isolated; trace run was cut off.
+DONE latest cycle: SWI-Prolog 11 installed. Smoke tests via `swipl -q -g "consult(...)"`. Both fail: `generate(10, Ws)` exits with failure; `perplexity/2` errors out. Traced `generate/2` failure to broken `list_to_set_/2` (infinite recursion on duplicates) poisoning `random_word/1`, and confirmed clause-order hazard in `generate_loop`. Isolated via targeted success/failure probes. Root cause pinned down, fix not yet applied.
 
-WORKS: Python pipeline runs clean end-to-end. Prolog now loads but does not execute correctly.
-DOES NOT WORK: `generate/2` and `perplexity/2` both broken at runtime.
+WORKS: Python pipeline runs clean end-to-end. Prolog loads but does not execute correctly.
+DOES NOT WORK: `generate/2` and `perplexity/2` both broken at runtime. `weighted_next('<s>','a',_)` fails; `generate_loop` fails; vocabulary dedup is the root cause.
 
 OPEN THREADS:
-1. Debug `generate/2` step-by-step under trace; fix first real bug found, then get perplexity printing a number and record baseline PPL in docs/findings.md.
+1. Replace `list_to_set_/2` with `sort/2`, re-test `generate(10,Ws)`, then fix and print baseline perplexity into docs/findings.md.
 2. Add add-k smoothing and back-off to handle unseen bigrams.
 3. Write a Python reference model (unigram/bigram) to diff numbers against Prolog — validates both sides.
 
-NEXT IDEAS: longer contexts (trigrams), tokenizer improvements, learned representations as rules/weights (embeddings,
+NEXT IDEAS: longer
