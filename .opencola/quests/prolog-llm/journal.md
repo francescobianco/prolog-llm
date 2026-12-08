@@ -47,3 +47,13 @@ Progress: yes (0.95) · files: tests/smoke.pl · 12 model calls · 54337 prompt 
 **Next:** Replace `list_to_set_/2` with `sort/2`, re-test `generate(10,Ws)`, then fix and print baseline perplexity into docs/findings.md.
 
 Progress: yes (0.98) · files: none · 12 model calls · 47432 prompt tokens (43270 cached) · 3246 generated
+
+## Cycle 7 · 2026-12-09 00:08 (14m49s)
+
+**Done:** The syntax-check ran from a different cwd; let me verify by loading directly with SWI:DONE: Applied the cycle-6 fix — replaced the broken recursive `list_to_set_/2` in `src/lm.pl` with a one-liner using `sort/2`. Verified `src/lm.pl` now loads cleanly under SWI-Prolog 11 (`consult` exits 0, no sy…
+
+**Result:** The dedup fix alone did **not** repair runtime behavior. `generate(10, Ws)` still fails (directive-level failure confirmed in a standalone test script), and a direct probe of `weighted_next('<s>', 'a', Next)` also fails — even though `findall` over the same facts returns 89 entries when queried directly. So the root cause is *not* vocabulary dedup; something inside `weighted_next`/`generate_loop` (or output buffering masking progress) is still wrong, and a clean trace was not captured before the step budget ran out.
+
+**Next:** Instrument `weighted_next/3` to write the `findall` result (`Options`) to stdout *before* sampling, so we can see whether Options is empty or whether `map_snd`/`sum_list`/`pick_at` is the failing leg; add explicit output flushing before `halt`. Once generation works, print a baseline perplexity into `docs/findings.md`, then move to open thread 2 (add-k smoothing + back-off).
+
+Progress: yes (0.78) · files: src/lm.pl · 12 model calls · 58077 prompt tokens (52614 cached) · 4377 generated

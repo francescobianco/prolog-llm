@@ -18,14 +18,7 @@ map_snd(Goal, [Pair | Rest], [V | Vs]) :-
     call(Goal, V),
     map_snd(Goal, Rest, Vs).
 
-list_to_set_([X | Xs], Out) :- lists_to_set_(Xs, X, Out).
-
-lists_to_set_([], X, [X]) :- !.
-lists_to_set_([Y | Ys], X, Out) :-
-    (   Y == X
-    ->  lists_to_set_(Ys, X, Out)
-    ;   lists_to_set_([X | Ys], Y, Out)
-    ).
+list_to_set_(L, Out) :- sort(L, Out).
 
 % --- vocabulary ------------------------------------------------------------
 
