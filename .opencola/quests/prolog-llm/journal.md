@@ -67,3 +67,13 @@ Progress: yes (0.78) · files: src/lm.pl · 12 model calls · 58077 prompt token
 **Next:** Add a guarded consult of the data file at the top of `src/lm.pl` (resolve path relative to the file being consulted, e.g. via `swipl_planning`-style lookup or simply `consult('data/ngrams.pl')` when run from repo root), then retest: `weighted_next`, `generate(10,Ws)`, and `perplexity/2`; record baseline numbers in `docs/findings.md`.
 
 Progress: yes (0.95) · files: src/lm.pl · 12 model calls · 60605 prompt tokens (54498 cached) · 2932 generated
+
+## Cycle 9 · 2026-12-09 00:36 (17m14s)
+
+**Done:** Partial increment — made `src/lm.pl` self-sufficient by adding a guarded `consult("data/ngrams.pl")` (with fallback path attempt) at load time, verified the fact base now loads standalone: `consult('src/lm.pl'); findall(...)` reports **89 facts** without any external consult. However, `generate(10,Ws)` still fails at runtime and I ran out of tool calls before isolating it.
+
+**Result:**  `swipl -q -g "consult('src/lm.pl'), findall(X, ngram(_,_,_,_), Fs), length(Fs,N)"` → Facts: 89 ✓ (the cycle-8 root cause — missing consult — is fixed). `generate(10,Ws)` → FAILS. Suspect: the fallback path in `weighted_next/3` calls `random_word/1` → `vocabulary/1`, which currently uses `sort/2` (cycle-7 fix) or a broken dedup; also my attempted edit to reorder/fix vocabulary hit an old_text mismatch (the file's section order differs from what I assumed), so **no code change landed for the generate failure**. The consult-directive edit did land and loads cleanly. Note: SWI emits deprecation warnings about relative-path consults (`source_search_working_directory`) — harmless but worth cleaning up later via absolute path resolution.
+
+**Next:** Diagnose `generate/2` step by step from repo root with targeted probes: (1) does `weighted_next('<s>','a',X)` succeed? (2) does `vocabulary(V)` succeed and what is V's length? (3) does `rand_int` behave? Likely culprit is `list_to_set_/sort/2` in vocabulary or a clause-order issue in `generate_loop`. Fix, then retest `generate(10,Ws)`, write the baseline generation + perplexity into `docs/findings.md`, and beef up `tests/smoke.pl` to assert facts > 0 after consult.
+
+Progress: yes (1.00) · files: src/lm.pl · 12 model calls · 71463 prompt tokens (66746 cached) · 5517 generated

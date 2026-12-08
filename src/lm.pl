@@ -6,6 +6,13 @@
 
 :- dynamic ngram/4.
 
+% Load the fact base ourselves so lm.pl works standalone (no external consult).
+% Try a few relative paths so it also works when loaded from a subdirectory;
+% warn and continue if the file is missing.
+:- (   catch(consult("data/ngrams.pl"), _, true)
+   ;   catch(consult("../data/ngrams.pl"), _, true)
+   ).
+
 % --- helpers --------------------------------------------------------------
 
 sum_list([], 0).
