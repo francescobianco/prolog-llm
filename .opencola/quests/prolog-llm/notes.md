@@ -1,15 +1,1 @@
-prolog-llm: bigram LM in Prolog, ISO-only. Python pipeline (`src/build_ngrams.py`) produces `data/ngrams.pl` (89 bigrams from 10-sentence corpus) — works. SWI-Prolog 11 installed and loads all code cleanly.
-
-FIXED THIS CYCLE: broken `list_to_set_/2` replaced with `sort/2`; file now loads without syntax errors, ngram facts confirmed present via findall (89).
-
-STILL BROKEN: `generate(N,Ws)` fails at runtime; direct probe `weighted_next('<s>','a',Next)` also fails despite matching facts existing. Root cause unknown — NOT vocabulary dedup. Suspects: something in map_snd/sum_list/pick_at, or stdout buffering hiding results before halt (earlier traces were garbled by load-time noise).
-
-WHAT WORKS: consult of both files exits 0; findall over ngram returns 89; file has no syntax errors.
-
-OPEN THREADS:
-1. Trace `weighted_next/3` with explicit writes of Options before sampling + flush; fix whatever fails there; retest generate(10,Ws).
-2. Then print baseline perplexity into docs/findings.md (perplexity currently also fails — likely same root cause).
-3. Add add-k smoothing/back-off for unseen bigrams.
-4. Python reference model to cross-check numbers.
-
-Caution: tests run from repo cwd; use absolute paths in /tmp scripts or consult relative to repo dir. swipl -g directive failures print as "Warning: Goal (directive) failed" — treat that as failure signal, exit code can be 0.
+prolog-llm: bigram LM, ISO-only. Python pipeline (`src/build_ngrams.py`) builds `data/ngrams.pl` (89 bigrams). Cycle 8 solved the mystery of cycles 6–7: TWO stacked bugs. (1) SWI has no `random/2` — added `rand_int(N,R)` helper in src/lm.pl using `random/1` scaled by floor; replaced both call sites (random_word, weighted_next). File now loads and runs without type errors. (2) NEW: lm.pl never consults data/ngrams.pl, so at runtime findall over ngram/4 returns 0 facts — that's why weighted_next/generate/perplexity all failed even after the dedup fix; earlier "89 facts" came from tests consulting both files. Fix next cycle: make lm.pl load data/ngrams.pl itself (guard for missing file with catch or absolute-path resolution), then retest generate(10,Ws) and perplexity, write baseline into docs/findings.md. After that: add-k smoothing/back-off for unseen bigrams, Python reference model cross-check, tests/smoke.pl should assert facts count > 0 after consult. Caution: swipl -g with format needs single-element lists like [N]; "Warning: Goal failed" = failure signal even if exit 0; syntax checker runs from wrong cwd — verify with direct swipl load from repo root.

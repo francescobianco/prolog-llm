@@ -20,6 +20,10 @@ map_snd(Goal, [Pair | Rest], [V | Vs]) :-
 
 list_to_set_(L, Out) :- sort(L, Out).
 
+% rand_int(N, R): uniform integer in [0, N-1]. SWI has random/1 (float);
+% scale it down. (GNU Prolog would need its own PRNG here.)
+rand_int(N, R) :- N > 0, random(Float), R is floor(Float * N).
+
 % --- vocabulary ------------------------------------------------------------
 
 vocabulary(Vocab) :-
@@ -31,7 +35,7 @@ vocabulary(Vocab) :-
 random_word(W) :-
     vocabulary(Vocab),
     length(Vocab, N),
-    random(N, I),
+    rand_int(N, I),
     nth1(I, Vocab, W).
 
 % weighted_next(W1, W2, Next): sample Next with probability proportional to
@@ -40,7 +44,7 @@ weighted_next(W1, W2, Next) :-
     findall(Next-C, ngram(W1, W2, Next, C), Options),
     (   Options \= []
     ->  map_snd(succeed, Options, Counts), sum_list(Counts, Total),
-        random(Total, R), pick_at(R, 0, Options, Next)
+        rand_int(Total, R), pick_at(R, 0, Options, Next)
     ;   random_word(Next)
     ).
 

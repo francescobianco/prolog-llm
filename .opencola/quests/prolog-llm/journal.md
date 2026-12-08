@@ -57,3 +57,13 @@ Progress: yes (0.98) · files: none · 12 model calls · 47432 prompt tokens (43
 **Next:** Instrument `weighted_next/3` to write the `findall` result (`Options`) to stdout *before* sampling, so we can see whether Options is empty or whether `map_snd`/`sum_list`/`pick_at` is the failing leg; add explicit output flushing before `halt`. Once generation works, print a baseline perplexity into `docs/findings.md`, then move to open thread 2 (add-k smoothing + back-off).
 
 Progress: yes (0.78) · files: src/lm.pl · 12 model calls · 58077 prompt tokens (52614 cached) · 4377 generated
+
+## Cycle 8 · 2026-12-09 00:23 (11m43s)
+
+**Done:** Found the root cause: SWI-Prolog doesn't have `random/2` (it has `random/1`). This was breaking both `random_word/1` and `weighted_next/3`. Fixing it with a small helper:The syntax-check ran from a different cwd; let me verify by loading directly with SWI:The edit applied but the call sites still u…
+
+**Result:** With the fix, `weighted_next('<s>','a',N)` no longer dies on `random/2`, but returns nothing useful because `findall` over `ngram/4` finds 0 facts when only `lm.pl` is loaded. The mystery of cycles 6–7 is fully explained: two stacked bugs (missing facts + random/2). Generation and perplexity remain blocked until the corpus facts are loaded with the model file.
+
+**Next:** Add a guarded consult of the data file at the top of `src/lm.pl` (resolve path relative to the file being consulted, e.g. via `swipl_planning`-style lookup or simply `consult('data/ngrams.pl')` when run from repo root), then retest: `weighted_next`, `generate(10,Ws)`, and `perplexity/2`; record baseline numbers in `docs/findings.md`.
+
+Progress: yes (0.95) · files: src/lm.pl · 12 model calls · 60605 prompt tokens (54498 cached) · 2932 generated
