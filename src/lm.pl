@@ -90,7 +90,7 @@ log_prob([W | Ws], [Prev1, Prev2 | CtxRest], Sum, V) :-
     (   findall(W-Cnt, ngram(Prev1, Prev2, W, Cnt), Options),
         Options \= []
     ->  map_snd(Options, Counts), sum_list(Counts, Total),
-        member(Cnt-W, Options),
+        member(W-Cnt, Options),
         P is Cnt / Total
     ;   P = 1.0 / V
     ),

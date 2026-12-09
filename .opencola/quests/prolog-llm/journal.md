@@ -117,3 +117,13 @@ Progress: yes (0.86) · files: src/lm.pl · 12 model calls · 64351 prompt token
 **Next:** Re-run `/usr/local/bin/swipl -q -g smoke tests/smoke.pl` to confirm generate and perplexity now pass end-to-end (the debug line removal plus restored pick_at/4 should fix them), then write a baseline sample+PPL entry in docs/findings.md and do the Python cross-check.
 
 Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 81869 prompt tokens (76235 cached) · 4230 generated
+
+## Cycle 14 · 2026-12-09 01:51 (9m16s)
+
+**Done:** Smoke passes facts and vocab but fails at perplexity (line 29). Let me debug that directly.Found it: in `log_prob`, Options are built as `W-Cnt` but matched with `member(Cnt-W, ...)` — swapped order, so it always fails when a context exists. Fixing:DONE: Fixed the swapped `member(Cnt-W, Options)`…
+
+**Result:** smoke passes fact-count (89) and vocab (64); generate/perplexity still unverified — the real error message was hidden by grep filtering, so the root cause is not yet identified.
+
+**Next:** Debug tokenize_words directly with full unfiltered output (no grep), likely a missing clause in take_while/4 for when the predicate fails or an issue in split_lower; then confirm generate(10,W) and perplexity/2 end-to-end and record baseline PPL in docs/findings.md.
+
+Progress: yes (0.97) · files: src/lm.pl · 12 model calls · 61211 prompt tokens (55550 cached) · 2061 generated
