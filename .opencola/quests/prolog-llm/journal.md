@@ -87,3 +87,13 @@ Progress: yes (1.00) · files: src/lm.pl · 12 model calls · 71463 prompt token
 **Next:** Apply the map_snd fix (remove Goal parameter, update 2 call sites), confirm generate(10,Ws) succeeds, extend tests/smoke.pl, record baseline perplexity in docs/findings.md; then add-k smoothing as the following increment.
 
 Progress: yes (0.96) · files: none · 12 model calls · 57372 prompt tokens (52425 cached) · 3234 generated
+
+## Cycle 11 · 2026-12-09 01:05 (12m29s)
+
+**Done:** Fixing the root cause from cycle 10 (undefined `succeed/1`), then strengthening smoke tests.Edits applied (the syntax-check errors are just the checker running from a different cwd). Now updating smoke tests:`generate` still fails silently. Let me debug `weighted_next`:The edit was already applied …
+
+**Result:** Fact base and vocabulary checks pass standalone (89 ngrams, 64 words), but `weighted_next('<s>','a',Next)` still fails and therefore `generate(10,Words)` and perplexity are not yet verified — smoke halts after the vocab check with "Goal failed". The `map_snd` fix is in place but insufficient; the failure is elsewhere in `weighted_next` (possibly `pick_at/4`, `rand_int/2`, or `sum_list/2` interaction). A debug format/1 line was just added at the top of the `findall` branch to expose where execution stops.
+
+**Next:** Run `swipl -q -g "weighted_next('<s>','a',N), halt" src/lm.pl` with the debug line in place to see which clause fails; fix it, remove the debug print, then run smoke.pl end-to-end and record a baseline sample + perplexity into docs/findings.md.
+
+Progress: yes (0.88) · files: src/lm.pl, tests/smoke.pl · 12 model calls · 67736 prompt tokens (63165 cached) · 3678 generated

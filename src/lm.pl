@@ -18,12 +18,10 @@
 sum_list([], 0).
 sum_list([X | Xs], S) :- sum_list(Xs, S2), S is X + S2.
 
-% map_snd(Goal, Pairs, Values): map each Key-Value pair to its value via Goal.
-map_snd(_, [], []).
-map_snd(Goal, [Pair | Rest], [V | Vs]) :-
-    Pair = (_, V),
-    call(Goal, V),
-    map_snd(Goal, Rest, Vs).
+% map_snd(Pairs, Values): extract the value of each Key-Value pair.
+map_snd([], []).
+map_snd([(_, V) | Rest], [V | Vs]) :-
+    map_snd(Rest, Vs).
 
 list_to_set_(L, Out) :- sort(L, Out).
 
@@ -49,8 +47,9 @@ random_word(W) :-
 % the counts of ngram(W1, W2, Next, _); fall back to uniform vocabulary.
 weighted_next(W1, W2, Next) :-
     findall(Next-C, ngram(W1, W2, Next, C), Options),
+    format("DBG ~w ~w -> ~d options~n", [W1, W2, Options]),
     (   Options \= []
-    ->  map_snd(succeed, Options, Counts), sum_list(Counts, Total),
+    ->  map_snd(Options, Counts), sum_list(Counts, Total),
         rand_int(Total, R), pick_at(R, 0, Options, Next)
     ;   random_word(Next)
     ).
@@ -93,7 +92,7 @@ log_prob([], _, 0, _).
 log_prob([W | Ws], [Prev1, Prev2 | CtxRest], Sum, V) :-
     (   findall(W-Cnt, ngram(Prev1, Prev2, W, Cnt), Options),
         Options \= []
-    ->  map_snd(succeed, Options, Counts), sum_list(Counts, Total),
+    ->  map_snd(Options, Counts), sum_list(Counts, Total),
         member(Cnt-W, Options),
         P is Cnt / Total
     ;   P = 1.0 / V
