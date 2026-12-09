@@ -115,10 +115,11 @@ split_lower([], []).
 split_lower([C | Cs], [L | Rest]) :- char_lowercase(C, L), split_lower(Cs, Rest).
 
 % char_lowercase(Char, Lower): maps a character to its lowercase.
-char_lowercase('a', 'a') :- !. % identity for atoms (unused but safe)
+% SWI-Prolog represents characters as integer codes; GNU Prolog uses atoms.
+% This handles both representations portably using ISO char_code/2.
 char_lowercase(Code, Lower) :-
-    (   integer(Code) -> true ; char_code(Code, Code) ),
-    (   Code >= 0'A, Code =< 0'Z -> Lower is Code + 32 ; Lower = Code ).
+    (   atom(Code) -> char_code(Code, C) ; Code = C ),
+    (   C >= 0'A, C =< 0'Z -> Lower is C + 32 ; Lower = C ).
 
 split_words([], []).
 split_words([C | Cs], Words) :-

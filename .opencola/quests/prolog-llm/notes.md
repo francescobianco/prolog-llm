@@ -1,1 +1,13 @@
-State: src/lm.pl has working ngram loading (89 facts), vocabulary (64 words), weighted sampling, and generation. Tokenizer fails because char_lowercase/2 doesn't properly handle SWI-Prolog characters (which are integer codes, not atoms). The identity clause for atoms is dead code; the integer branch calls char_code/2 which type-errors on atoms like 'p'. split_words works but never gets called successfully. Perplexity evaluation is blocked. Key decisions: need portable character handling — SWI uses integer codes, GNU Prolog may differ. What works: ngram facts load, sampling generates valid words from vocabulary. What doesn't: tokenization of any input text. Open threads: fix char_lowercase for SWI (use char_code/2 properly or direct arithmetic), add GNU Prolog fallback (name/1 on atoms or manual mapping), test edge cases (unicode, punctuation). Operator wishes: standard ISO Prolog compatibility across SWI and GNU Prolog; keep code in src/, data in data/, findings in docs/.
+Quest: prolog-llm — Prolog-based language model (ngram → smoothing → embeddings).
+
+State: src/lm.pl has working ngram loading (89 facts), vocabulary (64 words), weighted sampling, and generation from vocabulary alone. char_lowercase/2 was rewritten to handle SWI integer codes (0'P style) and GNU Prolog atoms portably via atom/char_code branching — no more type-errors on lowercase conversion.
+
+What works: ngram fact loading, vocabulary extraction, weighted random sampling produces valid words from the known vocabulary set.
+
+What does not: tokenize_words still fails silently on string input despite char_lowercase fix. The failure is downstream of case conversion — likely in split_lower recursion or string-to-char-list conversion. Perplexity evaluation remains fully blocked because tokenization never completes. No held-out corpus scoring possible yet.
+
+Key decisions: portable character handling across SWI/GNU Prolog using integer codes with atom fallback; keep code modular (tokenizer, ngram store, sampler, evaluator as separate predicates).
+
+Open threads: debug tokenize_words path — test intermediate steps with minimal queries like split_lower([0'P,0'r], L) to isolate string conversion vs word splitting logic. Handle edge cases: unicode chars, punctuation stripping, empty tokens. Add GNU Prolog compatibility tests once core pipeline works on SWI.
+
+Next ideas: once tokenization works, implement held-out perplexity scoring (log-probability of test ngrams). Then add Kne

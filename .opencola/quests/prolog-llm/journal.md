@@ -227,3 +227,13 @@ Progress: yes (0.95) · files: none · 12 model calls · 70174 prompt tokens (58
 **Next:** Rewrite `char_lowercase/2` using proper `char_code/2` arithmetic for SWI-Prolog compatibility, ensuring the identity clause doesn't create dead code paths.
 
 Progress: yes (0.93) · files: none · 12 model calls · 61818 prompt tokens (48871 cached) · 2218 generated
+
+## Cycle 25 · 2026-12-09 04:20 (12m51s)
+
+**Done:** Rewrote char_lowercase/2 in src/lm.pl to handle SWI integer codes and GNU Prolog atoms portably via atom/char_code branch; smoke test now loads ngrams (89) and vocabulary (64) successfully.
+
+**Result:** Tokenizer fix applied — char_lowercase no longer type-errors, but tokenize_words still fails silently on string input (likely string_chars not producing char list or split_lower recursion issue); perplexity evaluation remains blocked pending debugging of the actual tokenization path.
+
+**Next:** Debug why tokenize_words("...") produces no output despite char_lowercase being fixed — test intermediate steps with a minimal query like `split_lower([0'P,0'r], L)` to isolate whether the problem is in string conversion or word splitting.
+
+Progress: yes (0.95) · files: src/lm.pl · 12 model calls · 69178 prompt tokens (62676 cached) · 2035 generated
