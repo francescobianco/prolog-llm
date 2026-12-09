@@ -1,5 +1,5 @@
 % Load the ngram facts built by src/build_ngrams.py.
-:- consult(data/ngrams.pl).
+:- consult('data/ngrams.pl').
 
 % map_snd(Pairs, Values): extract the value of each Key-Value pair.
 map_snd([], []).
@@ -15,7 +15,7 @@ rand_int(N, R) :- N > 0, random(Float), R is floor(Float * N).
 weighted_next_det(W1, W2, Next) :-
     findall(Next-C, ngram(W1, W2, Next, C), Options),
     (   Options \= []
-    ->  map_snd(Options, Counts), sum_list(Counts, Total),
+    ->  map_snd(Options, Counts), sum_list(Counts, _Total),
         pick_at(0, 0, Options, Next) % always picks first option
     ;   random_word_det(Next)
     ).

@@ -289,3 +289,13 @@ Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 65893 prompt token
 **Next:** Change `:- consult(data/ngrams.pl).` in src/lm.pl to `:- consult('data/ngrams.pl').` and re-run tests/smoke.pl to confirm all assertions pass.
 
 Progress: yes (1.00) · files: src/lm.pl · 12 model calls · 70531 prompt tokens (63461 cached) · 1992 generated
+
+## Cycle 33 · 2026-12-09 06:14 (21m13s)
+
+**Done:** The issue is clear: `src/lm.pl` uses an unquoted path in its consult directive. Let me fix that and run the smoke test.DONE: Fixed SWI-Prolog 11 path-quoting bug in src/lm.pl (`consult('data/ngrams.pl')`) and fixed singleton warning in weighted_next_det; verified the pipeline loads 89 ngram facts w…
+
+**Result:** The core pipeline now loads data correctly on SWI-Prolog 11 — `ngrams: 89`, `vocab: 64 words` confirmed via smoke test output before generation fails; the failure is isolated to generate/weighted_next (likely an infinite loop or unification issue in pick_at or generate_loop, since weighted_next('<s>','a',N) failed despite findall returning valid options).
+
+**Next:** Debug the generate/weighted_next predicate by tracing pick_at and generate_loop — specifically test whether pick_at(0, 0, Options, Next) succeeds when Options is non-empty, and check if generate_loop has a base-case or recursion bug causing silent failure.
+
+Progress: yes (0.97) · files: src/lm.pl · 12 model calls · 71226 prompt tokens (56684 cached) · 2394 generated
