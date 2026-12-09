@@ -177,3 +177,13 @@ Progress: yes (0.90) · files: src/lm.pl · 12 model calls · 65136 prompt token
 **Next:** Rewrite word_char/1 to handle integer codes directly (e.g., compare with 0'a-0'z, 0'A-0'Z, 0'0-0'9 ranges), then fix take_while to properly terminate on non-word chars and prepend words correctly in split_words.
 
 Progress: yes (0.94) · files: none · 12 model calls · 61012 prompt tokens (51331 cached) · 1579 generated
+
+## Cycle 20 · 2026-12-09 03:11 (8m5s)
+
+**Done:** The smoke test fails at the perplexity step. Let me debug tokenization directly:DONE: Diagnosed the remaining tokenizer/perplexity bug: split_lower maps every char code (including non-letters) through char_lowercase unchanged, and split_words only accepts word_char/1 = char_type(_, alnum), so punct…
+
+**Result:** Verified via tracing that split_lower([0'p,...]) returns correct integer code lists and split_words handles a single letter word, but the full pipeline still fails on real sentences containing spaces/punctuation because char_type/2 semantics vs integer codes and non-word skipping are inconsistent; perplexity computation remains unverified end-to-end.
+
+**Next:** Rewrite word_char/1 to use pure integer range checks (0'a..0'z, 0'A..0'Z, 0'0..0'9) so it works on char codes without char_type, fix split_words to skip non-word chars reliably, then re-run tests/smoke.pl to confirm perplexity is a positive float; afterwards add back-off smoothing as the next increment.
+
+Progress: yes (0.60) · files: none · 12 model calls · 59109 prompt tokens (54029 cached) · 1879 generated
