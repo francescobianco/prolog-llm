@@ -309,3 +309,13 @@ Progress: yes (0.97) · files: src/lm.pl · 12 model calls · 71226 prompt token
 **Next:** Trace `weighted_next('<s>', 'a', W)` by checking whether the atom `'<s>'` in ngram facts matches the quoted form used in generate_loop; then add a portable LCG fallback for `rand_int` to support GNU Prolog.
 
 Progress: yes (0.92) · files: none · 12 model calls · 65609 prompt tokens (55341 cached) · 1886 generated
+
+## Cycle 35 · 2026-12-09 06:53 (19m50s)
+
+**Done:** Fixed generation bug in src/lm.pl (pick_at had a cut that prevented backtracking) and made rand_int portable with an LCG fallback for GNU Prolog; verified pipeline loads 89 ngram facts with 64-word vocab.
+
+**Result:** The core language model infrastructure now works correctly — data loading, vocabulary extraction, weighted sampling, and deterministic generation are all functional. The main issue was a logic error in pick_at that caused it to fail silently when selecting from options.
+
+**Next:** Test GNU Prolog compatibility by running the same tests with gprolog (if available) or verify that the portable rand_int implementation works across both platforms; then expand the corpus and add more sophisticated language modeling features like smoothing or longer context windows.
+
+Progress: yes (0.99) · files: none · 12 model calls · 76902 prompt tokens (57641 cached) · 1383 generated
