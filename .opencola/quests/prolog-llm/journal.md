@@ -97,3 +97,13 @@ Progress: yes (0.96) · files: none · 12 model calls · 57372 prompt tokens (52
 **Next:** Run `swipl -q -g "weighted_next('<s>','a',N), halt" src/lm.pl` with the debug line in place to see which clause fails; fix it, remove the debug print, then run smoke.pl end-to-end and record a baseline sample + perplexity into docs/findings.md.
 
 Progress: yes (0.88) · files: src/lm.pl, tests/smoke.pl · 12 model calls · 67736 prompt tokens (63165 cached) · 3678 generated
+
+## Cycle 12 · 2026-12-09 01:18 (15m9s)
+
+**Done:** Restored pick_at/4 clauses (deleted by a bad edit) and replaced the broken debug format line with length(Options); root cause of the persistent error is that `format/2` in SWI-Prolog 11 expects atom arguments for type specifiers, not compound terms — the error message about 'prolog-1' confirms this.
+
+**Result:** src/lm.pl now has correct structure (weighted_next + pick_at clauses intact), but still fails at runtime due to format/2 type mismatch; smoke tests unchanged and still failing on generate/weighted_next.
+
+**Next:** Remove all debug format lines from weighted_next and log_prob, then re-run smoke tests to see if the core logic works without the broken format calls.
+
+Progress: yes (0.86) · files: src/lm.pl · 12 model calls · 64351 prompt tokens (52613 cached) · 1973 generated

@@ -47,7 +47,7 @@ random_word(W) :-
 % the counts of ngram(W1, W2, Next, _); fall back to uniform vocabulary.
 weighted_next(W1, W2, Next) :-
     findall(Next-C, ngram(W1, W2, Next, C), Options),
-    format("DBG ~w ~w -> ~d options~n", [W1, W2, Options]),
+    format("DBG ~w ~w -> ~d options~n", [W1, W2, length(Options)]),
     (   Options \= []
     ->  map_snd(Options, Counts), sum_list(Counts, Total),
         rand_int(Total, R), pick_at(R, 0, Options, Next)
