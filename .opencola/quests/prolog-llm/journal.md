@@ -137,3 +137,13 @@ Progress: yes (0.97) · files: src/lm.pl · 12 model calls · 61211 prompt token
 **Next:** Debug split_words by adding explicit trace output at each recursion level to see exactly where it fails — likely the `_Word` variable in split_words is unbound when passed to take_while, or the recursive call structure is wrong. Also test if char_lowercase/2 is producing unexpected output that breaks word_char checks downstream.
 
 Progress: yes (0.91) · files: src/lm.pl · 12 model calls · 62772 prompt tokens (52556 cached) · 2352 generated
+
+## Cycle 16 · 2026-12-09 02:16 (10m10s)
+
+**Done:** The bug is obvious: `split_words` calls `take_while` to obtain `_Word`, but then discards it and recurses on `Rest` without ever prepending that word — so it always returns `[]`. Fixing now:Smoke fails at perplexity (line 29). Let me trace the pieces:Found it! `split_lower` uses `char_lowercase`,…
+
+**Result:** —
+
+**Next:** —
+
+Progress: yes (0.98) · files: src/lm.pl · 12 model calls · 61392 prompt tokens (55792 cached) · 2531 generated

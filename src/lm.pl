@@ -105,14 +105,16 @@ tokenize_words(Text, Words) :-
     split_words(LowerChars, Words).
 
 split_lower([], []).
-split_lower([C | Cs], [L | Rest]) :- char_lowercase(C, L), split_lower(Cs, Rest).
+split_lower([C | Cs], [L | Rest]) :- char_code(C, Code), char_lowercase(Code, LCode), char_code(L, LCode), split_lower(Cs, Rest).
 
-char_lowercase(C, L) :- (C >= 0'A, C =< 0'Z -> L is C + 32; L = C).
+char_lowercase(Code, L) :- (Code >= 0'A, Code =< 0'Z -> L is Code + 32; L = Code).
 
 split_words([], []).
 split_words([C | Cs], Words) :-
     (   word_char(C)
-    ->  take_while(word_char, [C | Cs], _Word, Rest), split_words(Rest, Words)
+    ->  take_while(word_char, [C | Cs], Word, Rest),
+        split_words(Rest, WordsRest),
+        append([Word], WordsRest, Words)
     ;   split_words(Cs, Words)
     ).
 
