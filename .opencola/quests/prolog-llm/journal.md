@@ -339,3 +339,13 @@ Progress: yes (0.93) · files: none · 12 model calls · 85437 prompt tokens (69
 **Next:** Run `/usr/local/bin/swipl -q src/lm.pl` and `/usr/local/bin/swipl -q tests/smoke.pl`; if generate/2 still yields nothing, trace `generate_loop` step-by-step (print W1/W2 at each iteration) to find where it diverges — the earlier evidence showed `weighted_next('<s>','a',_)` succeeds, so suspect the loop's list threading or a silent failure in `pick_at` when Options counts sum differently than expected.
 
 Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 84734 prompt tokens (69645 cached) · 5776 generated
+
+## Cycle 38 · 2026-12-09 07:59 (15m4s)
+
+**Done:** Diagnosed the silent generation failure to a single root cause — `rand_float`'s clause order is inverted (the LCG fallback runs *first* on SWI because `\+ current_prolog_flag(swi,_)` succeeds when the flag is absent), which corrupts state and makes `weighted_next` fail; fix identified but not yet applied.
+
+**Result:** Isolated testing confirms `ngram('<s>','a',Next,C)` returns `[prolog-1,small-1]`, `rand_int(10,R)` works standalone (R=4), and `map_snd` works — so the failure is in `weighted_next` calling a broken `rand_float`; the LCG fallback's `M = 2305843009213693951 mod M` arithmetic and state management likely produce bad floats on SWI.
+
+**Next:** Fix `src/lm.pl` by swapping `rand_float` clause order (SWI first, LCG second), then verify `generate(10,W)` produces output, add a `generate_debug/2` tracing wrapper, and run `tests/smoke.pl` to confirm end-to-end.
+
+Progress: yes (0.97) · files: none · 12 model calls · 62819 prompt tokens (51004 cached) · 1800 generated
