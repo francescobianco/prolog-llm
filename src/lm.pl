@@ -51,6 +51,8 @@ weighted_next(W1, W2, Next) :-
     ;   random_word(Next)
     ).
 
+% pick_at(R, Acc, [(W,C)|_], W): picks the option whose cumulative count
+% interval contains R.
 pick_at(_, _, [], _) :- fail. % unreachable when total > 0
 pick_at(R, Acc, [(W, C) | _], W) :- R < Acc + C, !.
 pick_at(R, Acc, [(_, C) | Rest], Next) :-

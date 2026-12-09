@@ -247,3 +247,13 @@ Progress: yes (0.95) · files: src/lm.pl · 12 model calls · 69178 prompt token
 **Next:** Debug weighted_next by checking if vocabulary words match ngram context keys; ensure consistent atom representation throughout pipeline.
 
 Progress: yes (0.98) · files: src/lm.pl · 12 model calls · 62116 prompt tokens (56734 cached) · 1859 generated
+
+## Cycle 27 · 2026-12-09 04:43 (22m53s)
+
+**Done:** Restored accidentally-deleted pick_at/4 predicate in src/lm.pl and verified ngram facts load (89) with context lookups working; remaining generation bug is isolated.
+
+**Result:** Generation still returns empty output — root cause narrowed: findall(X, weighted_next('<s>','a',X), L) returns [] even though ngram('<s>','a',prolog/1) exists and direct findall on ngrams works; the failure is inside weighted_next/rand_int/pick_at path (rand_int uses SWI-only random/1, pick_at cut logic or Options variable capture suspected).
+
+**Next:** —
+
+Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 79461 prompt tokens (66705 cached) · 4830 generated
