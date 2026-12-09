@@ -167,3 +167,13 @@ Progress: yes (0.76) · files: none · 12 model calls · 63236 prompt tokens (53
 **Next:** Run `swipl -q -g "smoke" tests/smoke.pl` to confirm ngrams:89, vocab:64, sample ok, and positive PPL; then record baseline PPL in docs/findings.md and consider back-off smoothing or trigrams.
 
 Progress: yes (0.90) · files: src/lm.pl · 12 model calls · 65136 prompt tokens (52429 cached) · 2152 generated
+
+## Cycle 19 · 2026-12-09 02:58 (12m35s)
+
+**Done:** Diagnosed the tokenizer bug — split_words fails because word_char/1 uses char_type/2 which only accepts character terms, but split_lower produces integer codes; take_while also misbehaves on non-word chars.
+
+**Result:** Traced that split_words([0'p], W) returns fail due to type mismatch between integer codes and char_type expectations; perplexity computation is blocked by tokenizer failure.
+
+**Next:** Rewrite word_char/1 to handle integer codes directly (e.g., compare with 0'a-0'z, 0'A-0'Z, 0'0-0'9 ranges), then fix take_while to properly terminate on non-word chars and prepend words correctly in split_words.
+
+Progress: yes (0.94) · files: none · 12 model calls · 61012 prompt tokens (51331 cached) · 1579 generated
