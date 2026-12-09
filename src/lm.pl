@@ -7,7 +7,32 @@ list_to_set_(L, Out) :- sort(L, Out).
 
 rand_int(N, R) :- N > 0, random(Float), R is floor(Float * N).
 
-% --- vocabulary ------------------------------------------------------------
+% --- deterministic variants (isolate sampling from generation logic) --------
+
+weighted_next_det(W1, W2, Next) :-
+    findall(Next-C, ngram(W1, W2, Next, C), Options),
+    (   Options \= []
+    ->  map_snd(Options, Counts), sum_list(Counts, Total),
+        pick_at(0, 0, Options, Next) % always picks first option
+    ;   random_word_det(Next)
+    ).
+
+random_word_det(W) :-
+    vocabulary(Vocab),
+    length(Vocab, N),
+    (   N > 0 -> nth1(1, Vocab, W) ; false ).
+
+generate_det(N, Words) :-
+    length(Words, N),
+    generate_loop_det(['<s>' | _], 0, N, Words).
+
+generate_loop_det([_, _ | _], I, N, _) :- I >= N, !.
+generate_loop_det([W1, W2 | Rest], I, N, [Next | Out]) :-
+    weighted_next_det(W1, W2, Next),
+    I2 is I + 1,
+    generate_loop_det([W2, Next | Rest], I2, N, Out).
+
+% --- generation -----------------------------------------------------------
 
 vocabulary(Vocab) :-
     findall(W2, ngram(_, _, W2, _), AllW2),
