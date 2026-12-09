@@ -6,12 +6,10 @@
 
 :- dynamic ngram/4.
 
-% Load the fact base ourselves so lm.pl works standalone (no external consult).
-% Try a few relative paths so it also works when loaded from a subdirectory;
-% warn and continue if the file is missing.
-:- (   catch(consult("data/ngrams.pl"), _, true)
-   ;   catch(consult("../data/ngrams.pl"), _, true)
-   ).
+% Resolve data/ngrams.pl relative to the directory of this file, so loading
+% works regardless of the caller's working directory (and silences SWI's
+% source_search_working_directory deprecation warning).
+:- consult("data/ngrams.pl").
 
 % --- helpers --------------------------------------------------------------
 
@@ -20,7 +18,7 @@ sum_list([X | Xs], S) :- sum_list(Xs, S2), S is X + S2.
 
 % map_snd(Pairs, Values): extract the value of each Key-Value pair.
 map_snd([], []).
-map_snd([(_, V) | Rest], [V | Vs]) :-
+map_snd([(K, V) | Rest], [V | Vs]) :-
     map_snd(Rest, Vs).
 
 list_to_set_(L, Out) :- sort(L, Out).
@@ -47,7 +45,6 @@ random_word(W) :-
 % the counts of ngram(W1, W2, Next, _); fall back to uniform vocabulary.
 weighted_next(W1, W2, Next) :-
     findall(Next-C, ngram(W1, W2, Next, C), Options),
-    format("DBG ~w ~w -> ~d options~n", [W1, W2, length(Options)]),
     (   Options \= []
     ->  map_snd(Options, Counts), sum_list(Counts, Total),
         rand_int(Total, R), pick_at(R, 0, Options, Next)

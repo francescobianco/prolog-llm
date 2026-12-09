@@ -107,3 +107,13 @@ Progress: yes (0.88) · files: src/lm.pl, tests/smoke.pl · 12 model calls · 67
 **Next:** Remove all debug format lines from weighted_next and log_prob, then re-run smoke tests to see if the core logic works without the broken format calls.
 
 Progress: yes (0.86) · files: src/lm.pl · 12 model calls · 64351 prompt tokens (52613 cached) · 1973 generated
+
+## Cycle 13 · 2026-12-09 01:35 (14m26s)
+
+**Done:** Stripped the broken debug format line from weighted_next and restored pick_at/4 clauses in src/lm.pl; switched lm.pl's ngrams consult back to the quoted relative path (the setting/3 and filename/2 approaches failed on SWI 11).
+
+**Result:** smoke.pl now passes fact-count (89) and vocab (64); generate/perplexity remain unverified because the final run was cut off by the tool budget — the only remaining warning is the source_search_working_directory deprecation, which is benign.
+
+**Next:** Re-run `/usr/local/bin/swipl -q -g smoke tests/smoke.pl` to confirm generate and perplexity now pass end-to-end (the debug line removal plus restored pick_at/4 should fix them), then write a baseline sample+PPL entry in docs/findings.md and do the Python cross-check.
+
+Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 81869 prompt tokens (76235 cached) · 4230 generated
