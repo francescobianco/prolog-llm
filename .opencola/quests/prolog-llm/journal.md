@@ -369,3 +369,13 @@ Progress: yes (0.98) · files: src/lm.pl · 12 model calls · 70808 prompt token
 **Next:** —
 
 Progress: yes (0.95) · files: src/lm.pl · 12 model calls · 62631 prompt tokens (50954 cached) · 3037 generated
+
+## Cycle 41 · 2026-12-09 08:46 (16m44s)
+
+**Done:** Diagnosed that weighted_next actually succeeds on SWI; the "silent failure" is caused by format printing unbound variables and length/2 pre-binding masking errors in generate_loop.
+
+**Result:** No code changes this cycle (ran out of tool calls); root cause identified with exact fix plan for next cycle.
+
+**Next:** Fix generate/generate_loop to build the output list incrementally and bind Next before formatting, then run tests/smoke.pl end-to-end.
+
+Progress: yes (0.96) · files: none · 12 model calls · 63173 prompt tokens (50363 cached) · 2219 generated
