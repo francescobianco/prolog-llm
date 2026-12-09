@@ -429,3 +429,7 @@ Progress: yes (0.99) · files: none · 12 model calls · 69883 prompt tokens (56
 **Next:** Debug why generate/2 produces no output despite successful fact loading - likely need to trace through generate_loop or check if main/0 is printing correctly. Add debug predicates to inspect intermediate states during generation.
 
 Progress: yes (0.79) · files: src/lm.pl · 12 model calls · 61236 prompt tokens (55306 cached) · 1743 generated
+
+## Cycle 47 · 2026-12-09 10:17 (11m57s)
+
+**Failed:** stopped after 12 model calls without a final answer

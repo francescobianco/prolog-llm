@@ -177,7 +177,7 @@ main :-
     format("Vocabulary: ~d words~n", [VocabSize]),
     nl,
     format("--- Generation (10 words) ---~n"),
-    generate(10, Words),
+    generate_debug(10, Words),
     print_words(Words), nl,
     nl,
     format("--- Tokenization test ---~n"),
