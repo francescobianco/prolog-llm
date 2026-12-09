@@ -389,3 +389,13 @@ Progress: yes (0.96) · files: none · 12 model calls · 63173 prompt tokens (50
 **Next:** Seed generate_loop with a concrete start pair (e.g. use '<s>' as W1 and pick the first word after '<s>' via weighted_next('<s>', Word, Next) by enumerating ngram facts with W1='<s>'), or change the initial context to ['<s>', StartWord] where StartWord is sampled from unigram distribution; then re-run tests/smoke.pl.
 
 Progress: yes (0.93) · files: src/lm.pl · 12 model calls · 79995 prompt tokens (72878 cached) · 3383 generated
+
+## Cycle 43 · 2026-12-09 09:17 (23m31s)
+
+**Done:** Fixed generate/generate_loop to seed context with concrete second token from corpus followers of '<s>', but found no ngram facts starting with '<s>' (0 results).
+
+**Result:** Generation still fails silently because the corpus has no bigrams starting with '<s>'; the fix requires either adding start tokens to the corpus or changing the initial context strategy.
+
+**Next:** —
+
+Progress: yes (0.94) · files: src/lm.pl · 12 model calls · 78450 prompt tokens (60858 cached) · 2387 generated

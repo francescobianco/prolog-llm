@@ -68,9 +68,15 @@ pick_at(R, Acc, [(_, C) | Rest], Next) :-
 % --- generation -----------------------------------------------------------
 
 generate(N, Words) :-
-    % Build the output list incrementally (no length/2 pre-binding, which
-    % would leave N unbound variables on failure). Reverse at the end.
-    generate_loop(['<s>' | _], 0, N, [], Words).
+    % Seed the context with a concrete second token sampled from words that
+    % follow '<s>' in the corpus. This avoids the unbound-W2 failure where
+    % weighted_next('<s>', _Var, Next) has no matching ngram facts.
+    findall(W2, ngram('<s>', W2, _, _), Followers),
+    (   Followers \= []
+    ->  length(Followers, Len), rand_int(Len, I), nth1(I, Followers, W2)
+    ;   random_word(W2)
+    ),
+    generate_loop(['<s>', W2], 0, N, [], Words).
 
 % Base case: stop when I >= N (the list pattern is irrelevant here).
 generate_loop(_, I, N, Acc, Out) :- I >= N, !, reverse(Acc, Out).
@@ -94,7 +100,12 @@ generate_loop_dbg(_, I, N, Acc, Out) :- I >= N, !, reverse(Acc, Out).
 
 generate_debug(N, Words) :-
     format("generate_debug: ~d words~n", [N]),
-    generate_loop_dbg(['<s>' | _], 0, N, [], Words).
+    findall(W2, ngram('<s>', W2, _, _), Followers),
+    (   Followers \= []
+    ->  length(Followers, Len), rand_int(Len, I), nth1(I, Followers, W2)
+    ;   random_word(W2)
+    ),
+    generate_loop_dbg(['<s>', W2], 0, N, [], Words).
 
 % --- evaluation -----------------------------------------------------------
 
