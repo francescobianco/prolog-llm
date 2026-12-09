@@ -433,3 +433,13 @@ Progress: yes (0.79) · files: src/lm.pl · 12 model calls · 61236 prompt token
 ## Cycle 47 · 2026-12-09 10:17 (11m57s)
 
 **Failed:** stopped after 12 model calls without a final answer
+
+## Cycle 48 · 2026-12-09 10:29 (16m4s)
+
+**Done:** Diagnosed the silent generation failure to a Prolog syntax error in weighted_next/3 where `-> true` is placed outside the if-then-else parentheses.
+
+**Result:** The root cause of empty generation output was traced; the previous cycle's "fix" introduced an invalid cut placement that caused clause execution to fail immediately after context seeding.
+
+**Next:** Fix the syntax error in src/lm.pl by enclosing `-> true` within the conditional block, then verify end-to-end generation and run the smoke test.
+
+Progress: yes (0.96) · files: none · 12 model calls · 73985 prompt tokens (59113 cached) · 1435 generated
