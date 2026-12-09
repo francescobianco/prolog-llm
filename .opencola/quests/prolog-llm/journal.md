@@ -187,3 +187,13 @@ Progress: yes (0.94) · files: none · 12 model calls · 61012 prompt tokens (51
 **Next:** Rewrite word_char/1 to use pure integer range checks (0'a..0'z, 0'A..0'Z, 0'0..0'9) so it works on char codes without char_type, fix split_words to skip non-word chars reliably, then re-run tests/smoke.pl to confirm perplexity is a positive float; afterwards add back-off smoothing as the next increment.
 
 Progress: yes (0.60) · files: none · 12 model calls · 59109 prompt tokens (54029 cached) · 1879 generated
+
+## Cycle 21 · 2026-12-09 03:19 (7m33s)
+
+**Done:** Diagnosed the true root cause of the smoke-test failure — split_lower's head matches a list, but SWI treats "..." strings as atomic terms (no auto-expansion), so tokenize_words on an atom string fails at unification; char_lowercase and word_char are not the actual bug.
+
+**Result:** Traced that split_lower("a b", L) fails silently because the input is never converted to a character list, which explains why ngram/vocab/sample pass but perplexity always fails; no code changes were possible this cycle (tool budget exhausted).
+
+**Next:** Fix tokenize_words to expand the string first (e.g. use char_list/1 or string_chars(Text, Chars) before split_lower), drop the now-unnecessary integer-code handling in char_lowercase if desired, then re-run `swipl -q -g "smoke" tests/smoke.pl` and expect SMOKE OK; after that add back-off smoothing.
+
+Progress: yes (0.99) · files: none · 12 model calls · 59947 prompt tokens (56468 cached) · 1986 generated
