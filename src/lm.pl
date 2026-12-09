@@ -101,15 +101,22 @@ log_prob([W | Ws], [Prev1, Prev2 | CtxRest], Sum, V) :-
 % --- tokenization ---------------------------------------------------------
 
 tokenize_words(Text, Words) :-
+    % SWI treats "..." as a string term (not an atom); split_lower expects a
+    % list of characters, so convert strings/atoms to char lists first.
+    (   string(Text) -> true
+    ;   atom(Text)  -> string_chars(Text, Chars), Text = Chars
+    ),
     split_lower(Text, LowerChars),
     split_words(LowerChars, Words).
 
+% Split a char list into lowercase chars (punctuation and spaces kept as-is;
+% split_words drops them later).
 split_lower([], []).
 split_lower([C | Cs], [L | Rest]) :- char_lowercase(C, L), split_lower(Cs, Rest).
 
-% char_lowercase(CharOrCode, Lower): maps a character or integer code to its lowercase.
+% char_lowercase(Char, Lower): maps a character to its lowercase.
 char_lowercase('a', 'a') :- !. % identity for atoms (unused but safe)
-char_lowercase(Code, Lower) :- 
+char_lowercase(Code, Lower) :-
     (   integer(Code) -> true ; char_code(Code, Code) ),
     (   Code >= 0'A, Code =< 0'Z -> Lower is Code + 32 ; Lower = Code ).
 

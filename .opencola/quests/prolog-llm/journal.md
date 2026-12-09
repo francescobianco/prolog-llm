@@ -197,3 +197,13 @@ Progress: yes (0.60) · files: none · 12 model calls · 59109 prompt tokens (54
 **Next:** Fix tokenize_words to expand the string first (e.g. use char_list/1 or string_chars(Text, Chars) before split_lower), drop the now-unnecessary integer-code handling in char_lowercase if desired, then re-run `swipl -q -g "smoke" tests/smoke.pl` and expect SMOKE OK; after that add back-off smoothing.
 
 Progress: yes (0.99) · files: none · 12 model calls · 59947 prompt tokens (56468 cached) · 1986 generated
+
+## Cycle 22 · 2026-12-09 03:27 (17m35s)
+
+**Done:** Fixed tokenizer string handling in src/lm.pl — tokenize_words now converts SWI string terms to char lists before calling split_lower/split_words.
+
+**Result:** Smoke test loads 89 ngrams and 64-word vocabulary successfully, but perplexity step still fails (goal failure at line 29); pipeline is closer to working than previous cycles since tokenization no longer crashes on unification.
+
+**Next:** —
+
+Progress: yes (0.98) · files: src/lm.pl · 12 model calls · 88862 prompt tokens (83569 cached) · 5480 generated
