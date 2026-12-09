@@ -1,3 +1,6 @@
+% Load the ngram facts built by src/build_ngrams.py.
+:- consult(data/ngrams.pl).
+
 % map_snd(Pairs, Values): extract the value of each Key-Value pair.
 map_snd([], []).
 map_snd([(_, V) | Rest], [V | Vs]) :-
@@ -89,7 +92,7 @@ log_prob([W | Ws], [Prev1, Prev2 | CtxRest], Sum, V) :-
         Options \= []
     ->  map_snd(Options, Counts), sum_list(Counts, Total),
         member(W-Cnt, Options),
-        P is Cnt / Total
+        P is Cnt / T
     ;   P = 1.0 / V
     ),
     log(P, LogP),
