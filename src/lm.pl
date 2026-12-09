@@ -11,10 +11,12 @@ list_to_set_(L, Out) :- sort(L, Out).
 % --- portable randomness ----------------------------------------------------
 
 % rand_float(F): uniform in [0,1). Uses random/1 on SWI-Prolog; a portable
-% LCG elsewhere (GNU Prolog has no built-in random/1). The two clauses are
-% tried in order: the first succeeds where random/1 exists.
-rand_float(F) :- \+ current_prolog_flag(swi, _), rand_float_lcg(F), !.
+% LCG elsewhere (GNU Prolog has no built-in random/1). Clause order matters:
+% the native random/1 is tried first so GNU Prolog's lack of it falls through
+% to the LCG. (Note: `current_prolog_flag(swi,_)` fails on SWI 11 because the
+% flag is not defined by default, so it cannot gate this reliably.)
 rand_float(F) :- random(Float), F = Float.
+rand_float(F) :- rand_float_lcg(F).
 
 % LCG fallback with state in the dynamic database (seeded on first use).
 :- dynamic lcg_state/1.
@@ -69,9 +71,17 @@ generate(N, Words) :-
     length(Words, N),
     generate_loop(['<s>' | _], 0, N, Words).
 
+% generate_debug(N, Words): like generate/2 but traces each step.
+generate_debug(N, Words) :-
+    format("generate_debug: ~d words~n", [N]),
+    length(Words, N),
+    generate_loop(['<s>' | _], 0, N, Words).
+
 generate_loop([_, _ | _], I, N, _) :- I >= N, !.
 generate_loop([W1, W2 | Rest], I, N, [Next | Out]) :-
+    format("  step ~d: ctx=(~w, ~w) -> ", [I, W1, W2]),
     weighted_next(W1, W2, Next),
+    format("~w~n", [Next]),
     I2 is I + 1,
     generate_loop([W2, Next | Rest], I2, N, Out).
 

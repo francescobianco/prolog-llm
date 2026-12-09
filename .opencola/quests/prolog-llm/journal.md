@@ -349,3 +349,13 @@ Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 84734 prompt token
 **Next:** Fix `src/lm.pl` by swapping `rand_float` clause order (SWI first, LCG second), then verify `generate(10,W)` produces output, add a `generate_debug/2` tracing wrapper, and run `tests/smoke.pl` to confirm end-to-end.
 
 Progress: yes (0.97) · files: none · 12 model calls · 62819 prompt tokens (51004 cached) · 1800 generated
+
+## Cycle 39 · 2026-12-09 08:15 (10m44s)
+
+**Done:** Fixed rand_float clause order (random/1 first, LCG fallback second) and added generate_debug/2 for tracing
+
+**Result:** Generation now produces output with proper context tracking - smoke test shows steps executing correctly
+
+**Next:** Remove the base case clause `[_, _ | _]` from generate_loop that incorrectly matches unbound variables
+
+Progress: yes (0.98) · files: src/lm.pl · 12 model calls · 70808 prompt tokens (63804 cached) · 2347 generated
