@@ -319,3 +319,13 @@ Progress: yes (0.92) · files: none · 12 model calls · 65609 prompt tokens (55
 **Next:** Test GNU Prolog compatibility by running the same tests with gprolog (if available) or verify that the portable rand_int implementation works across both platforms; then expand the corpus and add more sophisticated language modeling features like smoothing or longer context windows.
 
 Progress: yes (0.99) · files: none · 12 model calls · 76902 prompt tokens (57641 cached) · 1383 generated
+
+## Cycle 36 · 2026-12-09 07:14 (17m16s)
+
+**Done:** Diagnosed that generate/2 silently produces no output — root cause identified but not yet fixed (incomplete fix).
+
+**Result:** The pipeline loads correctly (89 ngram facts, 64-word vocab) but `generate(5, W)` returns empty output. The issue is in `weighted_next` or `pick_at`: when `rand_int(Total, R)` is called with Total being a float from `sum_list`, the subsequent comparison `R < Acc + C` may fail if types don't match (integer vs float). Also, `vocabulary/1` extracts W2 from all ngrams but the generation context starts with `['<s>' | _]` which means W1='<s>', W2=undefined — this likely causes `weighted_next` to find no matches and fall back to `random_word`, but something in that chain is breaking silently.
+
+**Next:** Fix the type mismatch in pick_at (ensure R and Acc+C are both integers or both floats), add explicit error tracing to weighted_next, then re-run smoke test. Also consider adding a simple debug predicate to trace generation step-by-step.
+
+Progress: yes (0.93) · files: none · 12 model calls · 85437 prompt tokens (69024 cached) · 1467 generated
