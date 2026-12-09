@@ -419,3 +419,13 @@ Progress: yes (0.74) · files: none · 12 model calls · 66827 prompt tokens (60
 **Next:** —
 
 Progress: yes (0.99) · files: none · 12 model calls · 69883 prompt tokens (56268 cached) · 1627 generated
+
+## Cycle 46 · 2026-12-09 10:08 (8m30s)
+
+**Done:** Applied R-clamping fix in weighted_next/3 to prevent pick_at exhaustion from floating-point rounding.
+
+**Result:** Generation section runs but produces no visible output; 89 facts and 64 vocab words load correctly. The clamp prevents the crash but generation may still be failing silently or returning empty results.
+
+**Next:** Debug why generate/2 produces no output despite successful fact loading - likely need to trace through generate_loop or check if main/0 is printing correctly. Add debug predicates to inspect intermediate states during generation.
+
+Progress: yes (0.79) · files: src/lm.pl · 12 model calls · 61236 prompt tokens (55306 cached) · 1743 generated

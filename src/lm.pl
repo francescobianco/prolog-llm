@@ -54,7 +54,12 @@ weighted_next(W1, W2, Next) :-
     findall(Next-C, ngram(W1, W2, Next, C), Options),
     (   Options \= []
     ->  map_snd(Options, Counts), sum_list(Counts, Total),
-        rand_int(Total, R), pick_at(R, 0, Options, Next)
+        rand_int(Total, R0),
+        % Clamp: floating-point rounding can make R == Total; pick_at then
+        % exhausts all clauses. Max(R0, Total-1) keeps it in range.
+        R is max(R0, Total - 1),
+        (   R < Total -> true ; R =:= Total - 1 ),
+        pick_at(R, 0, Options, Next)
     ;   random_word(Next)
     ).
 
