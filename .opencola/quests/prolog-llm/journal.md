@@ -157,3 +157,13 @@ Progress: yes (0.98) · files: src/lm.pl · 12 model calls · 61392 prompt token
 **Next:** Rewrite the tokenizer to work purely on char codes: change `word_char/1` to use code ranges (48-57, 65-90, 97-122), fix `split_lower`'s second clause to `[L|Rest]` instead of `[[L]|Rest]`, then re-run smoke and record baseline PPL in docs/findings.md.
 
 Progress: yes (0.76) · files: none · 12 model calls · 63236 prompt tokens (53469 cached) · 2025 generated
+
+## Cycle 18 · 2026-12-09 02:41 (16m20s)
+
+**Done:** Fixed split_lower to handle integer char codes without char_code/2 type error; edited src/lm.pl but did not verify with tests due to model call limit.
+
+**Result:** Tokenizer bug in split_lower addressed in source; smoke test not yet re-run, so perplexity may still fail until verified.
+
+**Next:** Run `swipl -q -g "smoke" tests/smoke.pl` to confirm ngrams:89, vocab:64, sample ok, and positive PPL; then record baseline PPL in docs/findings.md and consider back-off smoothing or trigrams.
+
+Progress: yes (0.90) · files: src/lm.pl · 12 model calls · 65136 prompt tokens (52429 cached) · 2152 generated

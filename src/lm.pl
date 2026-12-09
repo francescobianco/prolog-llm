@@ -105,9 +105,13 @@ tokenize_words(Text, Words) :-
     split_words(LowerChars, Words).
 
 split_lower([], []).
-split_lower([C | Cs], [L | Rest]) :- char_code(C, Code), char_lowercase(Code, LCode), char_code(L, LCode), split_lower(Cs, Rest).
+split_lower([C | Cs], [L | Rest]) :- char_lowercase(C, L), split_lower(Cs, Rest).
 
-char_lowercase(Code, L) :- (Code >= 0'A, Code =< 0'Z -> L is Code + 32; L = Code).
+% char_lowercase(CharOrCode, Lower): maps a character or integer code to its lowercase.
+char_lowercase('a', 'a') :- !. % identity for atoms (unused but safe)
+char_lowercase(Code, Lower) :- 
+    (   integer(Code) -> true ; char_code(Code, Code) ),
+    (   Code >= 0'A, Code =< 0'Z -> Lower is Code + 32 ; Lower = Code ).
 
 split_words([], []).
 split_words([C | Cs], Words) :-
