@@ -217,3 +217,13 @@ Progress: yes (0.98) · files: src/lm.pl · 12 model calls · 88862 prompt token
 **Next:** Rewrite char_lowercase/2 to handle character codes correctly (SWI uses integers 0-1114111, GNU Prolog may use different representation), then verify smoke test passes and document GNU Prolog compatibility path.
 
 Progress: yes (0.95) · files: none · 12 model calls · 70174 prompt tokens (58889 cached) · 1777 generated
+
+## Cycle 24 · 2026-12-09 04:03 (16m46s)
+
+**Done:** Diagnosed the root cause of tokenization failure — `char_lowercase/2` has a type error in its integer branch that prevents SWI from evaluating it correctly.
+
+**Result:** Tokenization pipeline is confirmed blocked; perplexity evaluation cannot run until `char_lowercase` is fixed to handle both atom and integer character representations properly.
+
+**Next:** Rewrite `char_lowercase/2` using proper `char_code/2` arithmetic for SWI-Prolog compatibility, ensuring the identity clause doesn't create dead code paths.
+
+Progress: yes (0.93) · files: none · 12 model calls · 61818 prompt tokens (48871 cached) · 2218 generated
