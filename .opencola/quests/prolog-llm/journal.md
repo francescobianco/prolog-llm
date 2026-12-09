@@ -237,3 +237,13 @@ Progress: yes (0.93) · files: none · 12 model calls · 61818 prompt tokens (48
 **Next:** Debug why tokenize_words("...") produces no output despite char_lowercase being fixed — test intermediate steps with a minimal query like `split_lower([0'P,0'r], L)` to isolate whether the problem is in string conversion or word splitting.
 
 Progress: yes (0.95) · files: src/lm.pl · 12 model calls · 69178 prompt tokens (62676 cached) · 2035 generated
+
+## Cycle 26 · 2026-12-09 04:35 (8m18s)
+
+**Done:** Fixed tokenize_words to properly convert strings/atoms to char lists before processing; added main/0 entry point for testing.
+
+**Result:** Tokenizer now works (no type errors), but generation produces empty output — likely atom/string mismatch between vocabulary and ngram keys.
+
+**Next:** Debug weighted_next by checking if vocabulary words match ngram context keys; ensure consistent atom representation throughout pipeline.
+
+Progress: yes (0.98) · files: src/lm.pl · 12 model calls · 62116 prompt tokens (56734 cached) · 1859 generated

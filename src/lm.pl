@@ -18,7 +18,7 @@ sum_list([X | Xs], S) :- sum_list(Xs, S2), S is X + S2.
 
 % map_snd(Pairs, Values): extract the value of each Key-Value pair.
 map_snd([], []).
-map_snd([(K, V) | Rest], [V | Vs]) :-
+map_snd([(_, V) | Rest], [V | Vs]) :-
     map_snd(Rest, Vs).
 
 list_to_set_(L, Out) :- sort(L, Out).
@@ -98,15 +98,38 @@ log_prob([W | Ws], [Prev1, Prev2 | CtxRest], Sum, V) :-
     Sum2 is Sum + LogP,
     log_prob(Ws, [Prev2, W | CtxRest], Sum2, V).
 
-% --- tokenization ---------------------------------------------------------
+% --- entry point ----------------------------------------------------------
+
+main :-
+    findall(_, ngram(_, _, _, _), Ns), length(Ns, N),
+    format("Loading ~d ngram facts~n", [N]),
+    vocabulary(Vocab), length(Vocab, VocabSize),
+    format("Vocabulary: ~d words~n", [VocabSize]),
+    nl,
+    format("--- Generation (10 words) ---~n"),
+    generate(10, Words),
+    print_words(Words), nl,
+    nl,
+    format("--- Tokenization test ---~n"),
+    Text = "Prolog is a logic programming language.",
+    tokenize_words(Text, Tokens),
+    format("Tokens: ~w~n", [Tokens]),
+    nl,
+    format("--- Perplexity test ---~n"),
+    perplexity(Text, PPL),
+    format("Perplexity of \"~s\": ~4f~n", [Text, PPL]).
+
+print_words([]).
+print_words([W | Ws]) :- print(W), (Ws = [] -> nl ; write(' '), print_words(Ws)).
 
 tokenize_words(Text, Words) :-
-    % SWI treats "..." as a string term (not an atom); split_lower expects a
-    % list of characters, so convert strings/atoms to char lists first.
+    % SWI treats "..." as a string term; split_lower expects a list of
+    % characters, so convert strings/atoms to char lists first.
     (   string(Text) -> true
-    ;   atom(Text)  -> string_chars(Text, Chars), Text = Chars
+    ;   atom(Text)  -> true
     ),
-    split_lower(Text, LowerChars),
+    string_chars(Text, Chars),
+    split_lower(Chars, LowerChars),
     split_words(LowerChars, Words).
 
 % Split a char list into lowercase chars (punctuation and spaces kept as-is;
@@ -132,6 +155,7 @@ split_words([C | Cs], Words) :-
 
 word_char(C) :- char_type(C, alnum).
 
+% take_while(Pred, List, WordChars, Rest): collect chars while Pred succeeds.
 take_while(_, [], [], []) :- !.
 take_while(Pred, [C | Cs], [C | Rest], Out) :-
     call(Pred, C),
