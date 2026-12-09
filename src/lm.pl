@@ -92,7 +92,7 @@ log_prob([W | Ws], [Prev1, Prev2 | CtxRest], Sum, V) :-
         Options \= []
     ->  map_snd(Options, Counts), sum_list(Counts, Total),
         member(W-Cnt, Options),
-        P is Cnt / T
+        P is Cnt / Total
     ;   P = 1.0 / V
     ),
     log(P, LogP),

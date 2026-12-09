@@ -279,3 +279,13 @@ Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 79461 prompt token
 **Next:** Edit src/lm.pl line 95 to `P is Cnt / Total`, run `/usr/local/bin/swipl -q tests/smoke.pl` (expect SMOKE OK), verify main/0 prints a 10-word sample, then record the consult bug in docs/findings.md and add a GNU Prolog rand_int fallback (LCG).
 
 Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 65893 prompt tokens (61199 cached) · 3080 generated
+
+## Cycle 32 · 2026-12-09 06:03 (10m9s)
+
+**Done:** Fixed the `P is Cnt / T` bug in src/lm.pl (line 95 → `P is Cnt / Total`) so log_prob compiles; identified that SWI-Prolog 11 requires quoted paths for consult/consult directives (`:- consult('data/ngrams.pl').`).
+
+**Result:** The arithmetic bug is fixed, but the consult directive still fails at runtime because SWI-Prolog 11 treats unquoted file arguments as non-existent source sinks. The ngram facts load correctly only when the path is quoted.
+
+**Next:** Change `:- consult(data/ngrams.pl).` in src/lm.pl to `:- consult('data/ngrams.pl').` and re-run tests/smoke.pl to confirm all assertions pass.
+
+Progress: yes (1.00) · files: src/lm.pl · 12 model calls · 70531 prompt tokens (63461 cached) · 1992 generated
