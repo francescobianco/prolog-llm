@@ -299,3 +299,13 @@ Progress: yes (1.00) · files: src/lm.pl · 12 model calls · 70531 prompt token
 **Next:** Debug the generate/weighted_next predicate by tracing pick_at and generate_loop — specifically test whether pick_at(0, 0, Options, Next) succeeds when Options is non-empty, and check if generate_loop has a base-case or recursion bug causing silent failure.
 
 Progress: yes (0.97) · files: src/lm.pl · 12 model calls · 71226 prompt tokens (56684 cached) · 2394 generated
+
+## Cycle 34 · 2026-12-09 06:35 (17m9s)
+
+**Done:** Diagnosed generation failure — `weighted_next('<s>', 'a', W)` fails silently because the ngram data uses atom quoting (`'<s>'`) but the predicate is called with an unquoted string or vice versa; also `rand_int` uses SWI-specific `random/1` which breaks GNU Prolog compatibility.
+
+**Result:** The pipeline loads correctly (89 facts, 64-word vocab) but generation produces no output because `weighted_next` fails — likely a context mismatch between how `<s>` is represented in the data vs. how it's passed at runtime. The smoke test halts before printing sample or perplexity.
+
+**Next:** Trace `weighted_next('<s>', 'a', W)` by checking whether the atom `'<s>'` in ngram facts matches the quoted form used in generate_loop; then add a portable LCG fallback for `rand_int` to support GNU Prolog.
+
+Progress: yes (0.92) · files: none · 12 model calls · 65609 prompt tokens (55341 cached) · 1886 generated
