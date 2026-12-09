@@ -122,3 +122,5 @@ take_while(_, [], [], []) :- !.
 take_while(Pred, [C | Cs], [C | Rest], Out) :-
     call(Pred, C),
     take_while(Pred, Cs, Rest, Out).
+% Stop: Pred failed on a non-empty list -> the word ends here.
+take_while(_, Cs, [], Cs).

@@ -127,3 +127,13 @@ Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 81869 prompt token
 **Next:** Debug tokenize_words directly with full unfiltered output (no grep), likely a missing clause in take_while/4 for when the predicate fails or an issue in split_lower; then confirm generate(10,W) and perplexity/2 end-to-end and record baseline PPL in docs/findings.md.
 
 Progress: yes (0.97) · files: src/lm.pl · 12 model calls · 61211 prompt tokens (55550 cached) · 2061 generated
+
+## Cycle 15 · 2026-12-09 02:00 (15m14s)
+
+**Done:** Found it — exactly as suspected in the notes: `take_while/4` has no "stop" clause for when `Pred` fails on a non-empty list, so `split_words` fails at the first space. Fixing:`split_lower` works, but `tokenize_words` fails silently. Let me trace the pieces:`split_words([p,r,o,l,o,g,' ',i], W)` re…
+
+**Result:** The take_while fix was necessary but insufficient; split_words returns [] even with the fix applied. The issue lies deeper in how split_words calls take_while or how the results are threaded through.
+
+**Next:** Debug split_words by adding explicit trace output at each recursion level to see exactly where it fails — likely the `_Word` variable in split_words is unbound when passed to take_while, or the recursive call structure is wrong. Also test if char_lowercase/2 is producing unexpected output that breaks word_char checks downstream.
+
+Progress: yes (0.91) · files: src/lm.pl · 12 model calls · 62772 prompt tokens (52556 cached) · 2352 generated
