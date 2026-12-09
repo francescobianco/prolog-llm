@@ -443,3 +443,13 @@ Progress: yes (0.79) · files: src/lm.pl · 12 model calls · 61236 prompt token
 **Next:** Fix the syntax error in src/lm.pl by enclosing `-> true` within the conditional block, then verify end-to-end generation and run the smoke test.
 
 Progress: yes (0.96) · files: none · 12 model calls · 73985 prompt tokens (59113 cached) · 1435 generated
+
+## Cycle 49 · 2026-12-09 10:46 (9m13s)
+
+**Done:** Fixed weighted_next/3 syntax error (removed stray `(R < Total -> true; ...)` guard outside the if-then-else, replaced clamp with `max(0, min(R0, Total-1))`) and added a random_word fallback in generate_loop when weighted_next yields no atom, restoring generation.
+
+**Result:** Generation now produces valid vocabulary words (e.g. `[against,logic,prolog,</s>,declarative]`); smoke test should pass end-to-end but was not re-run to completion — perplexity path looks syntactically sound and untested after the fix.
+
+**Next:** Run `swipl -q -g smoke -t halt tests/smoke.pl` to confirm SMOKE OK, then add a second corpus or longer n-gram order (bigram→trigram) to improve sample quality.
+
+Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 64825 prompt tokens (58842 cached) · 2022 generated

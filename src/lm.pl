@@ -54,11 +54,10 @@ weighted_next(W1, W2, Next) :-
     findall(Next-C, ngram(W1, W2, Next, C), Options),
     (   Options \= []
     ->  map_snd(Options, Counts), sum_list(Counts, Total),
+        % Clamp R into [0, Total-1]: floating-point rounding can make
+        % rand_int return exactly Total, which would exhaust pick_at.
         rand_int(Total, R0),
-        % Clamp: floating-point rounding can make R == Total; pick_at then
-        % exhausts all clauses. Max(R0, Total-1) keeps it in range.
-        R is max(R0, Total - 1),
-        (   R < Total -> true ; R =:= Total - 1 ),
+        R is max(0, min(R0, Total - 1)),
         pick_at(R, 0, Options, Next)
     ;   random_word(Next)
     ).
@@ -86,10 +85,12 @@ generate(N, Words) :-
 % Base case: stop when I >= N (the list pattern is irrelevant here).
 generate_loop(_, I, N, Acc, Out) :- I >= N, !, reverse(Acc, Out).
 generate_loop([W1, W2 | Rest], I, N, Acc, Out) :-
-    % Guard: context must be bound atoms before sampling/printing.
+    % Guard: context must be bound atoms before sampling.
     atom(W1), atom(W2),
-    weighted_next(W1, W2, Next),
-    atom(Next),
+    (   weighted_next(W1, W2, Next), atom(Next)
+    ->  true
+    ;   random_word(Next)
+    ),
     I2 is I + 1,
     generate_loop([W2, Next | Rest], I2, N, [Next | Acc], Out).
 
