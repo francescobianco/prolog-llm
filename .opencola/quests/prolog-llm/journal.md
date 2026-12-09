@@ -379,3 +379,13 @@ Progress: yes (0.95) · files: src/lm.pl · 12 model calls · 62631 prompt token
 **Next:** Fix generate/generate_loop to build the output list incrementally and bind Next before formatting, then run tests/smoke.pl end-to-end.
 
 Progress: yes (0.96) · files: none · 12 model calls · 63173 prompt tokens (50363 cached) · 2219 generated
+
+## Cycle 42 · 2026-12-09 09:03 (13m28s)
+
+**Done:** The diagnosis from cycle 41 is clear: `length(Words,N)` pre-binds the output list, and format prints unbound variables. I'll rewrite generate/generate_loop to build the output incrementally with a reverse at the end, bind Next before any printing, and keep tracing only in generate_debug.There are n…
+
+**Result:** Root cause confirmed — initial context ['<s>'|_] leaves W2 unbound so weighted_next('<s>', _Var, Next) fails (no ngram fact has an unbound second arg); generation still fails at step 0 on SWI, fix requires seeding a real start token or handling the <s>→word transition explicitly.
+
+**Next:** Seed generate_loop with a concrete start pair (e.g. use '<s>' as W1 and pick the first word after '<s>' via weighted_next('<s>', Word, Next) by enumerating ngram facts with W1='<s>'), or change the initial context to ['<s>', StartWord] where StartWord is sampled from unigram distribution; then re-run tests/smoke.pl.
+
+Progress: yes (0.93) · files: src/lm.pl · 12 model calls · 79995 prompt tokens (72878 cached) · 3383 generated

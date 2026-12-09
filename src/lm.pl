@@ -68,23 +68,33 @@ pick_at(R, Acc, [(_, C) | Rest], Next) :-
 % --- generation -----------------------------------------------------------
 
 generate(N, Words) :-
-    length(Words, N),
-    generate_loop(['<s>' | _], 0, N, Words).
-
-% generate_debug(N, Words): like generate/2 but traces each step.
-generate_debug(N, Words) :-
-    format("generate_debug: ~d words~n", [N]),
-    length(Words, N),
-    generate_loop(['<s>' | _], 0, N, Words).
+    % Build the output list incrementally (no length/2 pre-binding, which
+    % would leave N unbound variables on failure). Reverse at the end.
+    generate_loop(['<s>' | _], 0, N, [], Words).
 
 % Base case: stop when I >= N (the list pattern is irrelevant here).
-generate_loop(_, I, N, []) :- I >= N, !.
-generate_loop([W1, W2 | Rest], I, N, [Next | Out]) :-
+generate_loop(_, I, N, Acc, Out) :- I >= N, !, reverse(Acc, Out).
+generate_loop([W1, W2 | Rest], I, N, Acc, Out) :-
+    % Guard: context must be bound atoms before sampling/printing.
+    atom(W1), atom(W2),
+    weighted_next(W1, W2, Next),
+    atom(Next),
+    I2 is I + 1,
+    generate_loop([W2, Next | Rest], I2, N, [Next | Acc], Out).
+
+% Traced variant: prints each step after Next is bound.
+generate_loop_dbg([W1, W2 | Rest], I, N, Acc, Out) :-
     format("  step ~d: ctx=(~w, ~w) -> ", [I, W1, W2]),
     weighted_next(W1, W2, Next),
+    atom(Next),
     format("~w~n", [Next]),
     I2 is I + 1,
-    generate_loop([W2, Next | Rest], I2, N, Out).
+    generate_loop_dbg([W2, Next | Rest], I2, N, [Next | Acc], Out).
+generate_loop_dbg(_, I, N, Acc, Out) :- I >= N, !, reverse(Acc, Out).
+
+generate_debug(N, Words) :-
+    format("generate_debug: ~d words~n", [N]),
+    generate_loop_dbg(['<s>' | _], 0, N, [], Words).
 
 % --- evaluation -----------------------------------------------------------
 
