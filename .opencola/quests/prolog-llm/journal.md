@@ -147,3 +147,13 @@ Progress: yes (0.91) · files: src/lm.pl · 12 model calls · 62772 prompt token
 **Next:** —
 
 Progress: yes (0.98) · files: src/lm.pl · 12 model calls · 61392 prompt tokens (55792 cached) · 2531 generated
+
+## Cycle 17 · 2026-12-09 02:27 (13m41s)
+
+**Done:** Diagnosed the real tokenizer bug — `split_words` passes a string (list of char codes) to `take_while(word_char, ...)`, but `word_char/1` uses `char_type/2` which expects a character term, so it fails on every char code; only empty lists survive.
+
+**Result:** Confirmed via tracing that `split_lower("prolog", L)` returns `[[p,r,o,l,o,g]]` (nested list bug — the second clause should be `[L|Rest]`, not `[[L]|Rest]`... actually it produced a nested list) and `split_words` fails on strings because of the char_type mismatch; smoke still halts at perplexity.
+
+**Next:** Rewrite the tokenizer to work purely on char codes: change `word_char/1` to use code ranges (48-57, 65-90, 97-122), fix `split_lower`'s second clause to `[L|Rest]` instead of `[[L]|Rest]`, then re-run smoke and record baseline PPL in docs/findings.md.
+
+Progress: yes (0.76) · files: none · 12 model calls · 63236 prompt tokens (53469 cached) · 2025 generated
