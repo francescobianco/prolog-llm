@@ -77,3 +77,13 @@ Progress: yes (0.95) · files: src/lm.pl · 12 model calls · 60605 prompt token
 **Next:** Diagnose `generate/2` step by step from repo root with targeted probes: (1) does `weighted_next('<s>','a',X)` succeed? (2) does `vocabulary(V)` succeed and what is V's length? (3) does `rand_int` behave? Likely culprit is `list_to_set_/sort/2` in vocabulary or a clause-order issue in `generate_loop`. Fix, then retest `generate(10,Ws)`, write the baseline generation + perplexity into `docs/findings.md`, and beef up `tests/smoke.pl` to assert facts > 0 after consult.
 
 Progress: yes (1.00) · files: src/lm.pl · 12 model calls · 71463 prompt tokens (66746 cached) · 5517 generated
+
+## Cycle 10 · 2026-12-09 00:53 (11m38s)
+
+**Done:** Diagnosed the generate failure to its root cause — map_snd/3 calls undefined succeed/1; no code changes applied this cycle (tool budget exhausted mid-fix).
+
+**Result:** Verified fact base loads standalone (89 ngrams, 64-word vocabulary), rand_int works, but weighted_next/generate fail because map_snd(succeed,...) references a nonexistent predicate. Fix is identified and mechanical.
+
+**Next:** Apply the map_snd fix (remove Goal parameter, update 2 call sites), confirm generate(10,Ws) succeeds, extend tests/smoke.pl, record baseline perplexity in docs/findings.md; then add-k smoothing as the following increment.
+
+Progress: yes (0.96) · files: none · 12 model calls · 57372 prompt tokens (52425 cached) · 3234 generated
