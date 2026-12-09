@@ -359,3 +359,13 @@ Progress: yes (0.97) · files: none · 12 model calls · 62819 prompt tokens (51
 **Next:** Remove the base case clause `[_, _ | _]` from generate_loop that incorrectly matches unbound variables
 
 Progress: yes (0.98) · files: src/lm.pl · 12 model calls · 70808 prompt tokens (63804 cached) · 2347 generated
+
+## Cycle 40 · 2026-12-09 08:26 (20m12s)
+
+**Done:** The base case is fixed, but step 0 still fails. Let me debug directly:DONE: Fixed generate_loop base case clause in src/lm.pl (changed from `[_, _ | _]` pattern to simple `_, I, N, []`), but weighted_next still fails silently on SWI-Prolog.
+
+**Result:** Generation now has correct termination logic but weighted_next('<s>', 'a', W) fails despite ngram facts existing and rand_float/rand_int working correctly. The issue is in the sampling pipeline — likely map_snd or sum_list interaction with the Options list format.
+
+**Next:** —
+
+Progress: yes (0.95) · files: src/lm.pl · 12 model calls · 62631 prompt tokens (50954 cached) · 3037 generated

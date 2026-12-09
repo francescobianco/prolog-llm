@@ -77,7 +77,8 @@ generate_debug(N, Words) :-
     length(Words, N),
     generate_loop(['<s>' | _], 0, N, Words).
 
-generate_loop([_, _ | _], I, N, _) :- I >= N, !.
+% Base case: stop when I >= N (the list pattern is irrelevant here).
+generate_loop(_, I, N, []) :- I >= N, !.
 generate_loop([W1, W2 | Rest], I, N, [Next | Out]) :-
     format("  step ~d: ctx=(~w, ~w) -> ", [I, W1, W2]),
     weighted_next(W1, W2, Next),
