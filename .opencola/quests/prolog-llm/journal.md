@@ -399,3 +399,13 @@ Progress: yes (0.93) · files: src/lm.pl · 12 model calls · 79995 prompt token
 **Next:** —
 
 Progress: yes (0.94) · files: src/lm.pl · 12 model calls · 78450 prompt tokens (60858 cached) · 2387 generated
+
+## Cycle 44 · 2026-12-09 09:41 (10m25s)
+
+**Done:** The ngrams file actually does contain `<s>` facts now (the notes may be stale). Let me verify generation works:The smoke test fails at `generate`. Let me trace it:The facts aren't loading at all. Let me check line 2 of lm.pl and how it loads data:DONE: Verified the stale diagnosis — data/ngrams.p…
+
+**Result:** Partial — root cause not yet isolated this cycle; generation path remains broken despite correct data, so the fix must now be found in lm.pl logic (or query/output capture), not in build_ngrams.py.
+
+**Next:** Re-run `swipl -q src/lm.pl -g "generate_debug(5,W)"` with unfiltered stdout/stderr to see exactly which goal fails; then fix generate_loop/seed accordingly and re-run tests/smoke.pl until it passes end-to-end.
+
+Progress: yes (0.74) · files: none · 12 model calls · 66827 prompt tokens (60617 cached) · 2381 generated
