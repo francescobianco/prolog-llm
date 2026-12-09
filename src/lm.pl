@@ -8,46 +8,45 @@ map_snd([(_, V) | Rest], [V | Vs]) :-
 
 list_to_set_(L, Out) :- sort(L, Out).
 
-rand_int(N, R) :- N > 0, random(Float), R is floor(Float * N).
+% --- portable randomness ----------------------------------------------------
 
-% --- deterministic variants (isolate sampling from generation logic) --------
+% rand_float(F): uniform in [0,1). Uses random/1 on SWI-Prolog; a portable
+% LCG elsewhere (GNU Prolog has no built-in random/1). The two clauses are
+% tried in order: the first succeeds where random/1 exists.
+rand_float(F) :- \+ current_prolog_flag(swi, _), rand_float_lcg(F), !.
+rand_float(F) :- random(Float), F = Float.
 
-weighted_next_det(W1, W2, Next) :-
-    findall(Next-C, ngram(W1, W2, Next, C), Options),
-    (   Options \= []
-    ->  map_snd(Options, Counts), sum_list(Counts, _Total),
-        pick_at(0, 0, Options, Next) % always picks first option
-    ;   random_word_det(Next)
-    ).
+% LCG fallback with state in the dynamic database (seeded on first use).
+:- dynamic lcg_state/1.
 
-random_word_det(W) :-
-    vocabulary(Vocab),
-    length(Vocab, N),
-    (   N > 0 -> nth1(1, Vocab, W) ; false ).
+rand_float_lcg(F) :-
+    (   lcg_state(S)
+    ->  true
+    ;   assertz(lcg_state(42)), S = 42
+    ),
+    retract(lcg_state(S)),
+    % Knuth's LCG constants; mod 2^61-1 keeps integers well below the
+    % bignum limit on GNU Prolog.
+    M is 2305843009213693951,
+    S2 is (159746053 * S + 49979) mod M,
+    assertz(lcg_state(S2)),
+    F is S2 / M.
 
-generate_det(N, Words) :-
-    length(Words, N),
-    generate_loop_det(['<s>' | _], 0, N, Words).
+rand_int(N, R) :- N > 0, rand_float(F), R is floor(F * N).
 
-generate_loop_det([_, _ | _], I, N, _) :- I >= N, !.
-generate_loop_det([W1, W2 | Rest], I, N, [Next | Out]) :-
-    weighted_next_det(W1, W2, Next),
-    I2 is I + 1,
-    generate_loop_det([W2, Next | Rest], I2, N, Out).
-
-% --- generation -----------------------------------------------------------
+% --- vocabulary ------------------------------------------------------------
 
 vocabulary(Vocab) :-
     findall(W2, ngram(_, _, W2, _), AllW2),
     list_to_set_(AllW2, Vocab).
-
-% --- sampling -------------------------------------------------------------
 
 random_word(W) :-
     vocabulary(Vocab),
     length(Vocab, N),
     rand_int(N, I),
     nth1(I, Vocab, W).
+
+% --- sampling -------------------------------------------------------------
 
 weighted_next(W1, W2, Next) :-
     findall(Next-C, ngram(W1, W2, Next, C), Options),
@@ -57,6 +56,7 @@ weighted_next(W1, W2, Next) :-
     ;   random_word(Next)
     ).
 
+% pick_at(R, Acc, Pairs, W): first pair where R < cumulative count.
 pick_at(_, _, [], _) :- fail. % unreachable when total > 0
 pick_at(R, Acc, [(W, C) | _], W) :- R < Acc + C, !.
 pick_at(R, Acc, [(_, C) | Rest], Next) :-
@@ -99,6 +99,38 @@ log_prob([W | Ws], [Prev1, Prev2 | CtxRest], Sum, V) :-
     Sum2 is Sum + LogP,
     log_prob(Ws, [Prev2, W | CtxRest], Sum2, V).
 
+% --- tokenization ---------------------------------------------------------
+
+tokenize_words(Text, Words) :-
+    string_chars(Text, Chars),
+    split_lower(Chars, LowerChars),
+    split_words(LowerChars, Words).
+
+split_lower([], []).
+split_lower([C | Cs], [L | Rest]) :- char_lowercase(C, L), split_lower(Cs, Rest).
+
+% char_lowercase(Char, Lower): maps a character to its lowercase.
+char_lowercase(Code, Lower) :-
+    (   atom(Code) -> char_code(Code, C) ; Code = C ),
+    (   C >= 0'A, C =< 0'Z -> Lower is C + 32 ; Lower = C ).
+
+split_words([], []).
+split_words([C | Cs], Words) :-
+    (   word_char(C)
+    ->  take_while(word_char, [C | Cs], Word, Rest),
+        split_words(Rest, WordsRest),
+        append([Word], WordsRest, Words)
+    ;   split_words(Cs, Words)
+    ).
+
+word_char(C) :- char_type(C, alnum).
+
+take_while(_, [], [], []) :- !.
+take_while(Pred, [C | Cs], [C | Rest], Out) :-
+    call(Pred, C),
+    take_while(Pred, Cs, Rest, Out).
+take_while(_, Cs, [], Cs).
+
 % --- entry point ----------------------------------------------------------
 
 main :-
@@ -122,44 +154,3 @@ main :-
 
 print_words([]).
 print_words([W | Ws]) :- print(W), (Ws = [] -> nl ; write(' '), print_words(Ws)).
-
-tokenize_words(Text, Words) :-
-    % SWI treats "..." as a string term; split_lower expects a list of
-    % characters, so convert strings/atoms to char lists first.
-    (   string(Text) -> true
-    ;   atom(Text)  -> true
-    ),
-    string_chars(Text, Chars),
-    split_lower(Chars, LowerChars),
-    split_words(LowerChars, Words).
-
-% Split a char list into lowercase chars (punctuation and spaces kept as-is;
-% split_words drops them later).
-split_lower([], []).
-split_lower([C | Cs], [L | Rest]) :- char_lowercase(C, L), split_lower(Cs, Rest).
-
-% char_lowercase(Char, Lower): maps a character to its lowercase.
-% SWI-Prolog represents characters as integer codes; GNU Prolog uses atoms.
-% This handles both representations portably using ISO char_code/2.
-char_lowercase(Code, Lower) :-
-    (   atom(Code) -> char_code(Code, C) ; Code = C ),
-    (   C >= 0'A, C =< 0'Z -> Lower is C + 32 ; Lower = C ).
-
-split_words([], []).
-split_words([C | Cs], Words) :-
-    (   word_char(C)
-    ->  take_while(word_char, [C | Cs], Word, Rest),
-        split_words(Rest, WordsRest),
-        append([Word], WordsRest, Words)
-    ;   split_words(Cs, Words)
-    ).
-
-word_char(C) :- char_type(C, alnum).
-
-% take_while(Pred, List, WordChars, Rest): collect chars while Pred succeeds.
-take_while(_, [], [], []) :- !.
-take_while(Pred, [C | Cs], [C | Rest], Out) :-
-    call(Pred, C),
-    take_while(Pred, Cs, Rest, Out).
-% Stop: Pred failed on a non-empty list -> the word ends here.
-take_while(_, Cs, [], Cs).

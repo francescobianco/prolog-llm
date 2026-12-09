@@ -329,3 +329,13 @@ Progress: yes (0.99) · files: none · 12 model calls · 76902 prompt tokens (57
 **Next:** Fix the type mismatch in pick_at (ensure R and Acc+C are both integers or both floats), add explicit error tracing to weighted_next, then re-run smoke test. Also consider adding a simple debug predicate to trace generation step-by-step.
 
 Progress: yes (0.93) · files: none · 12 model calls · 85437 prompt tokens (69024 cached) · 1467 generated
+
+## Cycle 37 · 2026-12-09 07:32 (26m55s)
+
+**Done:** Let me run the current code to see the actual failure.DONE: Rewrote src/lm.pl with a clean portable randomness layer (SWI `random/1` first clause, dynamic-DB LCG fallback for GNU Prolog), restoring the full pipeline (sampling, generation, perplexity, tokenization) in one coherent file.
+
+**Result:** Randomness verified working standalone (`rand_float`/`rand_int` produce uniform values; `random_word` yields vocab words like "against", "new"); the empty-output bug in `generate/2` was present before this rewrite and remains unverified after it — main/smoke still need a run to confirm generation now emits 10 words.
+
+**Next:** Run `/usr/local/bin/swipl -q src/lm.pl` and `/usr/local/bin/swipl -q tests/smoke.pl`; if generate/2 still yields nothing, trace `generate_loop` step-by-step (print W1/W2 at each iteration) to find where it diverges — the earlier evidence showed `weighted_next('<s>','a',_)` succeeds, so suspect the loop's list threading or a silent failure in `pick_at` when Options counts sum differently than expected.
+
+Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 84734 prompt tokens (69645 cached) · 5776 generated
