@@ -453,3 +453,7 @@ Progress: yes (0.96) · files: none · 12 model calls · 73985 prompt tokens (59
 **Next:** Run `swipl -q -g smoke -t halt tests/smoke.pl` to confirm SMOKE OK, then add a second corpus or longer n-gram order (bigram→trigram) to improve sample quality.
 
 Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 64825 prompt tokens (58842 cached) · 2022 generated
+
+## Cycle 50 · 2026-12-09 10:55 (2m18s)
+
+**Failed:** chat: engine error: server is shutting down
