@@ -1,21 +1,3 @@
-% lm.pl -- a bigram language model in Prolog.
-%
-% Load with:  swipl -q -s src/lm.pl   (or: gprolog --consult-file src/lm.pl)
-% Then run:   ?- generate(10, Words).
-%            ?- perplexity("Prolog is a logic programming language.", PPL).
-
-:- dynamic ngram/4.
-
-% Resolve data/ngrams.pl relative to the directory of this file, so loading
-% works regardless of the caller's working directory (and silences SWI's
-% source_search_working_directory deprecation warning).
-:- consult("data/ngrams.pl").
-
-% --- helpers --------------------------------------------------------------
-
-sum_list([], 0).
-sum_list([X | Xs], S) :- sum_list(Xs, S2), S is X + S2.
-
 % map_snd(Pairs, Values): extract the value of each Key-Value pair.
 map_snd([], []).
 map_snd([(_, V) | Rest], [V | Vs]) :-
@@ -23,8 +5,6 @@ map_snd([(_, V) | Rest], [V | Vs]) :-
 
 list_to_set_(L, Out) :- sort(L, Out).
 
-% rand_int(N, R): uniform integer in [0, N-1]. SWI has random/1 (float);
-% scale it down. (GNU Prolog would need its own PRNG here.)
 rand_int(N, R) :- N > 0, random(Float), R is floor(Float * N).
 
 % --- vocabulary ------------------------------------------------------------
@@ -41,8 +21,6 @@ random_word(W) :-
     rand_int(N, I),
     nth1(I, Vocab, W).
 
-% weighted_next(W1, W2, Next): sample Next with probability proportional to
-% the counts of ngram(W1, W2, Next, _); fall back to uniform vocabulary.
 weighted_next(W1, W2, Next) :-
     findall(Next-C, ngram(W1, W2, Next, C), Options),
     (   Options \= []
@@ -51,8 +29,6 @@ weighted_next(W1, W2, Next) :-
     ;   random_word(Next)
     ).
 
-% pick_at(R, Acc, [(W,C)|_], W): picks the option whose cumulative count
-% interval contains R.
 pick_at(_, _, [], _) :- fail. % unreachable when total > 0
 pick_at(R, Acc, [(W, C) | _], W) :- R < Acc + C, !.
 pick_at(R, Acc, [(_, C) | Rest], Next) :-
@@ -61,7 +37,6 @@ pick_at(R, Acc, [(_, C) | Rest], Next) :-
 
 % --- generation -----------------------------------------------------------
 
-% generate(N, Words): sample N words starting from the <s> sentinel.
 generate(N, Words) :-
     length(Words, N),
     generate_loop(['<s>' | _], 0, N, Words).
@@ -74,8 +49,6 @@ generate_loop([W1, W2 | Rest], I, N, [Next | Out]) :-
 
 % --- evaluation -----------------------------------------------------------
 
-% perplexity(Text, PPL): mean per-token inverse probability under the model.
-% Unknown bigram contexts get probability 1/V (uniform fallback).
 perplexity(Text, PPL) :-
     tokenize_words(Text, Tokens),
     length(Tokens, N),
@@ -85,8 +58,6 @@ perplexity(Text, PPL) :-
     log_prob(Tokens, ['<s>' | Tokens], SumLogP, V),
     PPL is -SumLogP / N.
 
-% log_prob(Words, Context, Sum, V): sum of log probabilities of each word
-% given its bigram context (Prev1, Prev2).
 log_prob([], _, 0, _).
 log_prob([W | Ws], [Prev1, Prev2 | CtxRest], Sum, V) :-
     (   findall(W-Cnt, ngram(Prev1, Prev2, W, Cnt), Options),

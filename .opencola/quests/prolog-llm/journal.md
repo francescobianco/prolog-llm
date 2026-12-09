@@ -257,3 +257,7 @@ Progress: yes (0.98) · files: src/lm.pl · 12 model calls · 62116 prompt token
 **Next:** —
 
 Progress: yes (0.99) · files: src/lm.pl · 12 model calls · 79461 prompt tokens (66705 cached) · 4830 generated
+
+## Cycle 28 · 2026-12-09 05:07 (24m16s)
+
+**Failed:** stopped after 12 model calls without a final answer
